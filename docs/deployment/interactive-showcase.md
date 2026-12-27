@@ -8,7 +8,9 @@ python -m src.celebmatch.showcase dist/portfolio
 
 Open `dist/portfolio/index.html` directly or publish the contents of `dist/portfolio/` to a static host. The export works under a project subpath. All walkthrough assets are local. The earlier interactive lessons are included under `lessons/`.
 
-The portfolio includes a precomputed trace of the actual HOG baseline, interactive model diagrams, aggregate LFW and synthetic benchmark data, and sample grids made from the drawn fixture. The export excludes the raw LFW portraits, local galleries, trained weights, credentials, and upload service.
+Visitors can pick a bundled demo portrait or compare their own photo with the two reference portraits. The static tester uses a user-adjusted crop, computes the 1,764-dimensional HOG descriptor in JavaScript, and ranks with cosine similarity. Photos stay in the browser. The local upload studio runs automatic face detection and can serve the trained model.
+
+The portfolio also includes a precomputed trace of the HOG baseline, interactive model diagrams, aggregate LFW and synthetic benchmark data, and sample grids made from the drawn fixture. The export excludes the raw LFW portraits, local galleries, trained weights, credentials, and the FastAPI service.
 
 ## Local demonstration
 

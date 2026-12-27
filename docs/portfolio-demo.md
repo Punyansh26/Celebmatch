@@ -14,6 +14,8 @@ For a one-line version:
 
 ## Four-minute walkthrough
 
+To start with audience participation, open **Try a face**. Pick one of the two demo portraits or choose your own photo, frame the face, and show how changing the crop can change the ranking. This tester works offline.
+
 | Time | Show on the site | Explain |
 |---|---|---|
 | 0:00–0:40 | **Trace a match**. Click Detect, Crop, Encode, then Rank. Switch between the two portraits. | “I convert each input to a fixed representation and look up visually nearby references. This trace uses the HOG baseline so you can see the actual orientation features. The example is also in the gallery, which explains the perfect self-match.” |

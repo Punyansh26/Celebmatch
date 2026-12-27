@@ -42,8 +42,10 @@ async function setupTrace() {
     data = offline?.trace ?? await getJSON(generatedAsset("trace.json"));
   } catch {
     byId("trace-description").textContent = "The precomputed portrait trace is unavailable.";
+    byId("tester-status").textContent = "The demo gallery is unavailable. Reload the page to try again.";
     return;
   }
+  setupFaceTester(data);
   let portrait = "collins";
   let stage = "detect";
   const photo = byId("trace-visual");
@@ -91,8 +93,9 @@ async function setupTrace() {
       box.style[property] = row.box[index] * 100 + "%";
     });
     if (stage === "encode") {
-      const maximum = Math.max(...row.vector_head, .0001);
-      byId("vector-strip").replaceChildren(...row.vector_head.map((value) => {
+      const head = row.vector.slice(0, 48);
+      const maximum = Math.max(...head, .0001);
+      byId("vector-strip").replaceChildren(...head.map((value) => {
         const tile = element("span", undefined, "feature-cell");
         tile.style.setProperty("--strength", .12 + .88 * (value / maximum));
         tile.title = value.toFixed(5);

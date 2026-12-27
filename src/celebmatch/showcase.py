@@ -35,7 +35,7 @@ def export_showcase(output: Path) -> None:
 
     portraits = {f"demo/{name}": PACKAGE / "demo" / name for name in ("collins.jpg", "hopper.jpg")}
     assets = {
-        **{f"static/{name}": WEB / name for name in ("portfolio.css", "portfolio.js", "favicon.png")},
+        **{f"static/{name}": WEB / name for name in ("portfolio.css", "portfolio.js", "face-tester.js", "favicon.png")},
         **{f"static/portfolio/{path.name}": path for path in EVIDENCE.iterdir() if path.suffix in {".png", ".webp"}},
         **portraits,
         **{f"lessons/{url}": source for url, source in portraits.items()},

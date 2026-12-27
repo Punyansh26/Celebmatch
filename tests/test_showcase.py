@@ -27,6 +27,7 @@ class ShowcaseTests(TestCase):
             export_showcase(output)
             page = (output / "index.html").read_text(encoding="utf-8")
             self.assertIn("Trace a match", page)
+            self.assertIn('id="tester-file"', page)
             self.assertIn('type="application/json" id="portfolio-data"', page)
             self.assertNotIn('href="/match"', page)
             self.assertNotIn(".env", page)
@@ -46,6 +47,12 @@ class ShowcaseTests(TestCase):
             evidence = page.split('id="portfolio-data">', 1)[1].split("</script>", 1)[0]
             payload = json.loads(evidence)
             self.assertEqual(payload["trace"]["dimension"], 1764)
+            photos = payload["trace"]["photos"]
+            self.assertEqual(set(photos), {"collins", "hopper"})
+            for photo in photos.values():
+                vector = photo["vector"]
+                self.assertEqual(len(vector), 1764)
+                self.assertAlmostEqual(sum(value * value for value in vector), 1.0, places=6)
             self.assertEqual(len(payload["synthetic"]["models"]), 7)
             self.assertTrue((output / "static/portfolio/wgan-gp-generation.webp").is_file())
             for report in (payload[key] for key in ("synthetic", "lfw") if key in payload):

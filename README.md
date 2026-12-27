@@ -9,7 +9,7 @@ conda activate AIML
 python -m src.celebmatch.showcase dist/portfolio
 ```
 
-Open `dist/portfolio/index.html` in a browser or publish that directory to a static host. The case study lets a reviewer trace a real HOG match, inspect all seven representations, compare LFW and synthetic results, and view reconstruction and generation grids. It includes the earlier vision lessons. [Presentation guide and résumé entry](docs/portfolio-demo.md)
+Open `dist/portfolio/index.html` in a browser or publish that directory to a static host. Visitors can choose a photo, adjust the face crop, and compare it against Eileen Collins and Grace Hopper. The browser computes HOG features locally, so the tester also works offline. The case study includes the match walkthrough, model diagrams, LFW and synthetic results, and vision lessons. [Presentation guide and résumé entry](docs/portfolio-demo.md)
 
 ## Run the studio
 

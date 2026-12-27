@@ -37,7 +37,7 @@ def export_trace(output: Path):
             "name": name,
             "box": [x / image.width, y / image.height, width / image.width, height / image.height],
             "size": list(image.size),
-            "vector_head": vector[:48].round(6).tolist(),
+            "vector": vector.astype(float).round(8).tolist(),
             "ranking": [
                 {"portrait": DEMO_PHOTOS[row["name"]].stem, "score": row["score"]}
                 for row in gallery.match(vector)
