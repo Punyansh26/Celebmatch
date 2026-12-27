@@ -1,45 +1,80 @@
 # CelebMatch
 
-CelebMatch is a work in progress that aims to find a celebrity who looks like the person in an uploaded photo. The match is based on **the photo**, so the same person may get a different result with a different angle, expression, lighting, or hairstyle. A result is a visual comparison, not a claim that the person in the photo is the celebrity.
+CelebMatch is an interactive computer vision case study. Follow a photo from pixels to a ranked gallery, try a convolution filter, compare CNN parameter counts, and explore why the original training run restored epoch 11. The site uses the notebook’s saved training metrics and labels synthetic exercises separately.
 
-## Current status
+## Build the portfolio site
 
-The repository currently contains a [Jupyter notebook](celeb_lookalike.ipynb) for experimenting with a celebrity image classifier. It downloads and cleans a celebrity photo dataset, loads images at 224 × 224 pixels, trains a TensorFlow/Keras CNN, and plots training and validation accuracy.
+```bash
+conda activate AIML
+python -m src.celebmatch.showcase
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
 
-There is no photo upload interface or look-alike search yet. The notebook classifies an image into one of the dataset's celebrity labels; it does not yet compare a user's photo with celebrity photos or return a similarity score.
+Preview the exported site at [localhost:8000](http://127.0.0.1:8000). Publish the contents of `dist/` as a static site to get a link for a résumé or portfolio. The export works under a project subpath and needs only a browser after hosting. Visitors can use every lesson without an account, dataset, or photo upload. [Showcase deployment plan](docs/deployment/interactive-showcase.md)
 
-## Getting started
+## Run locally
 
-You will need Python 3, Jupyter, and enough disk space for the dataset (the notebook's recorded download is about 5.4 GB).
+From the repository root, use the existing `AIML` Conda environment.
 
-1. Create a virtual environment and install the notebook dependencies:
+```bash
+conda activate AIML
+python -m pip install -r requirements.txt
+python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000
+```
 
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   python -m pip install jupyter tensorflow matplotlib kagglehub
-   ```
+Open the [lessons](http://127.0.0.1:8000) or go to the [photo lab](http://127.0.0.1:8000/match). Choose or drop a photo with one visible face, or select **Try an example**. The demo compares against two bundled portraits and uses a simple gradient-based descriptor. The example photo also appears in the demo gallery, so it serves as a check that the matching flow works.
 
-2. Start Jupyter:
+Photo results can change with the angle, expression, lighting, or hairstyle. The app accepts single-frame JPEG, PNG, and WebP files up to 8 MB and 24 million decoded pixels. Matching runs in the local Python process and the app does not write uploads to disk. The browser keeps the current photo preview until you clear it, change it, or leave the page.
 
-   ```bash
-   jupyter notebook celeb_lookalike.ipynb
-   ```
+## Use your own reference gallery
 
-3. In the first code cell, uncomment the `kagglehub.dataset_download(...)` lines to download the [Celebrity Database (332 Names)](https://www.kaggle.com/datasets/mhmaslam/celebrity-database-332-names/data). Set `data_dir` in the next section to the `dataset` folder inside the returned path. The path currently saved in the notebook points to the original author's Kaggle cache and will need to be changed on another machine.
+Place photos you have permission to use in `data/references/`, with one directory per person. The directory name becomes the display name. Use several clear photos per person where possible.
 
-4. Before running the model-building cell, replace `batch_normalization.BatchNormalization()` with `layers.BatchNormalization()`. The former name is currently undefined in the notebook.
+```text
+data/references/
+  Person A/
+    portrait-01.jpg
+    portrait-02.jpg
+  Person B/
+    portrait-01.png
+```
 
-5. Run the remaining cells in order to load the images, train the model, and view the accuracy plot. The image-cleanup cells **delete files** that TensorFlow cannot decode from the local dataset folder.
+```bash
+python -m src.celebmatch.index data/references data/gallery.sqlite --photos-per-person 8
+CELEBMATCH_INDEX=data/gallery.sqlite python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000
+```
 
-## How the notebook works
+The builder walks filenames in order and indexes up to the requested number of usable photos per person. It reports unreadable photos and photos without exactly one detected face. It stores a face vector and a cropped preview per reference. Restart the app after rebuilding the index.
 
-The dataset is organized into one folder per celebrity. The notebook splits the images into training and validation sets, rescales pixel values, and trains a CNN to predict a celebrity label. Its saved outputs show results from an earlier run; running the notebook on your machine may produce different metrics.
+By default, the app uses an LBP face detector and HOG descriptors. For landmark alignment and learned face embeddings, provide local copies of compatible OpenCV YuNet and SFace ONNX weights. Set both variables before building the index, and use the same weights when starting the app.
 
-## Planned direction
+```bash
+export CELEBMATCH_YUNET=models/face_detection_yunet_2023mar.onnx
+export CELEBMATCH_SFACE=models/face_recognition_sface_2021dec.onnx
+```
 
-The intended app flow is: upload a photo, extract a face representation, compare it with celebrity photos, and show the closest visual match. That comparison would make the result depend on the submitted image, as intended. The upload flow, face comparison, and result display still need to be built.
+CelebMatch ranks up to three distinct people by their best reference photo. Each displayed score is cosine similarity on a scale from −1 to 1. It describes the comparison between two feature vectors and has no probability calibration. See the [embedding pipeline](docs/architecture/embedding-pipeline.md) for implementation and evaluation details.
 
-## Dataset credit
+## Tests
 
-The notebook uses [Celebrity Database (332 Names) by MHM Aslam](https://www.kaggle.com/datasets/mhmaslam/celebrity-database-332-names/data). The dataset is downloaded separately and is not included in this repository.
+```bash
+python -m pip install httpx
+python -m unittest discover -s tests -v
+```
+
+## Historical notebook
+
+[celeb_lookalike.ipynb](celeb_lookalike.ipynb) is the original TensorFlow/Keras classification experiment. To run it, use the existing `AIML_TF` Conda environment.
+
+```bash
+conda activate AIML_TF
+python -m pip install jupyter tensorflow matplotlib kagglehub
+jupyter notebook celeb_lookalike.ipynb
+```
+
+Point `data_dir` to a local copy of the dataset's `dataset` folder and replace `batch_normalization.BatchNormalization()` with `layers.BatchNormalization()` in the model cell. The cleanup cells delete files, so run them only against a disposable dataset copy. The dataset is about 5.4 GB and is distributed separately. [Celebrity Database (332 Names) by MHM Aslam](https://www.kaggle.com/datasets/mhmaslam/celebrity-database-332-names/data)
+
+## Demo portrait credits
+
+- Eileen Collins photograph by NASA, from the scikit-image `astronaut` sample. Cropped for the demo. [NASA Great Images](https://flic.kr/p/r9qvLn)
+- Grace Hopper U.S. Navy portrait, from Matplotlib's `grace_hopper.jpg` sample. Cropped and resized for the demo.

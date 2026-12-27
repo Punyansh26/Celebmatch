@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore how computer vision turns pixels into celebrity look-alike rankings through interactive examples.">
+  <meta name="theme-color" content="#141e19">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta property="og:title" content="CelebMatch | How computers compare faces">
+  <meta property="og:description" content="Four interactive computer vision lessons, from image pixels to photo rankings.">
+  <meta property="og:type" content="website">
+  <title>CelebMatch | How computers compare faces</title>
+  <link rel="icon" href="static/favicon.png" type="image/png">
+  <link rel="stylesheet" href="static/style.css">
+  <link rel="stylesheet" href="static/lessons.css">
+  <script src="static/lessons.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-content">
+      <a class="brand" href="./" aria-label="CelebMatch home">
+        <span class="brand-symbol" aria-hidden="true"></span>
+        CelebMatch
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#lessons">Lessons</a>
+        <a href="#ranking" class="nav-ranking">Ranking demo</a>
+        <!-- local-lab:start -->
+        <a class="nav-action" href="/match">Photo lab <span aria-hidden="true">↗</span></a>
+        <!-- local-lab:end -->
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero dark" aria-labelledby="hero-title">
+      <div class="shell hero-inner" data-enter>
+        <div class="hero-copy">
+          <p class="hero-context"><span aria-hidden="true"></span> Interactive computer vision lessons</p>
+          <h1 id="hero-title">How computers compare faces</h1>
+          <p class="lead">Four hands-on lessons trace a photo from its first pixel to a ranked list of look-alikes.</p>
+          <a class="primary" href="#filters">Start the lessons <span class="arrow" aria-hidden="true">↓</span></a>
+        </div>
+        <section class="comparison app-frame" aria-labelledby="comparison-title">
+          <div class="comparison-bar">
+            <h2 id="comparison-title"><span class="focus-mark" aria-hidden="true"></span> Portrait comparison</h2>
+            <button class="pixel-control" id="pixel-control" type="button" aria-pressed="false" hidden>
+              <span class="grid-mark" aria-hidden="true"></span> Pixel view
+            </button>
+          </div>
+          <div class="comparison-images" id="comparison-images" data-moment="pixel-view">
+            <div class="comparison-photo">
+              <span class="photo-label">Eileen Collins</span>
+              <div class="photo-frame">
+                <img src="demo/collins.jpg" alt="Eileen Collins in an orange space suit" width="325" height="410" data-source="NASA" data-subject="Eileen Collins">
+                <canvas width="24" height="30" aria-hidden="true"></canvas>
+              </div>
+            </div>
+            <span class="compare-mark" aria-hidden="true">⇄</span>
+            <div class="comparison-photo">
+              <span class="photo-label">Grace Hopper</span>
+              <div class="photo-frame">
+                <img src="demo/hopper.jpg" alt="Grace Hopper in a Navy uniform" width="352" height="440" data-source="U.S. Navy" data-subject="Grace Hopper">
+                <canvas width="24" height="30" aria-hidden="true"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <nav class="lesson-index shell" id="lessons" aria-label="Lessons">
+      <a href="#filters"><span>01</span> Pixels and filters</a>
+      <a href="#network"><span>02</span> Network layers</a>
+      <a href="#training"><span>03</span> Training</a>
+      <a href="#ranking"><span>04</span> Similarity ranking</a>
+    </nav>
+
+    <section class="chapter shell" id="filters" aria-labelledby="filter-title">
+      <div class="chapter-copy">
+        <p class="chapter-number">01 <span>Pixels and filters</span></p>
+        <h2 id="filter-title">Edges in a pixel grid</h2>
+        <p>A color photo is a grid with three values at each pixel for red, green, and blue. This grayscale example uses one value per pixel so you can do the arithmetic by hand.</p>
+        <p>Lay the filter over the patch, multiply the corresponding values, and add the nine products. A CNN slides the same filter over the image to build a map of where that pattern appears.</p>
+      </div>
+      <div class="lesson-panel edge-lab">
+        <fieldset class="choice">
+          <legend>Flip the bright edge</legend>
+          <label><input type="radio" name="edge" value="right" checked><span>Bright on right</span></label>
+          <label><input type="radio" name="edge" value="left"><span>Bright on left</span></label>
+        </fieldset>
+        <div class="matrices">
+          <table class="matrix" id="pixel-patch">
+            <caption>Pixel patch</caption>
+            <tbody>
+              <tr><td data-level="0">0</td><td data-level="1">1</td><td data-level="3">3</td></tr>
+              <tr><td data-level="0">0</td><td data-level="1">1</td><td data-level="3">3</td></tr>
+              <tr><td data-level="0">0</td><td data-level="1">1</td><td data-level="3">3</td></tr>
+            </tbody>
+          </table>
+          <span class="matrix-operation" aria-hidden="true">×</span>
+          <table class="matrix kernel">
+            <caption>Edge filter</caption>
+            <tbody>
+              <tr><td>−1</td><td>0</td><td>1</td></tr>
+              <tr><td>−1</td><td>0</td><td>1</td></tr>
+              <tr><td>−1</td><td>0</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="edge-result" role="status">
+          <p id="edge-equation" class="equation">3 × (0 × −1 + 1 × 0 + 3 × 1) = 9</p>
+          <p>After ReLU <strong id="edge-activation">9</strong></p>
+        </div>
+        <p class="panel-note">ReLU replaces negative responses with zero. A filter with reversed weights could detect the opposite edge.</p>
+      </div>
+    </section>
+
+    <section class="chapter shell" id="network" aria-labelledby="network-title">
+      <div class="chapter-copy">
+        <p class="chapter-number">02 <span>Network layers</span></p>
+        <h2 id="network-title">11 million weights in one layer</h2>
+        <p>The notebook starts with a 224 × 224 RGB photo. Three convolution and max-pooling stages turn it into 128 smaller feature maps. Pooling keeps the strongest activation in a window and reduces its spatial resolution.</p>
+        <p>A classifier uses those features to predict one training label. Try two ways of passing the final feature maps into the same 128-unit dense layer.</p>
+      </div>
+      <div class="lesson-panel">
+        <p class="feature-shape"><strong>26 × 26 × 128</strong> Final feature map shape</p>
+        <fieldset class="choice">
+          <legend>Choose what the dense layer sees</legend>
+          <label><input type="radio" name="head" value="flatten" checked><span>Flatten</span></label>
+          <label><input type="radio" name="head" value="average"><span>Global average pooling</span></label>
+        </fieldset>
+        <div class="model-readout" role="status">
+          <p id="head-explanation">Flatten passes all 86,528 values to the dense layer and preserves their positions. Flatten itself adds zero weights.</p>
+          <p class="equation" id="head-equation">(86,528 + 1 bias) × 128 = 11,075,712</p>
+          <p class="parameter-total"><strong id="head-total">11,211,917</strong> total parameters</p>
+        </div>
+        <p class="panel-note">Flatten comes from the saved model summary. Global average pooling is a calculated alternative whose accuracy has yet to be measured here.</p>
+      </div>
+    </section>
+
+    <section class="chapter chapter-training shell" id="training" aria-labelledby="training-title">
+      <div class="chapter-copy">
+        <p class="chapter-number">03 <span>Training</span></p>
+        <h2 id="training-title">Why epoch 11 won</h2>
+        <p>Accuracy counts correct guesses. Cross-entropy loss also accounts for how much probability the model assigns to the correct class. Confident mistakes can raise loss even as more images are classified correctly.</p>
+        <p>The saved run restored epoch 11 because it had the lowest validation loss. Move toward epoch 15 to see validation accuracy rise while validation loss gets worse.</p>
+      </div>
+      <div class="lesson-panel training-panel">
+        <div class="epoch-controls">
+          <label for="epoch">Epoch <strong id="epoch-number">11</strong> of 15</label>
+          <input id="epoch" type="range" min="1" max="15" value="11" aria-valuetext="Epoch 11 of 15">
+        </div>
+        <dl class="validation-metrics" aria-live="polite">
+          <div><dt>Validation accuracy</dt><dd id="validation-accuracy">63.60%</dd></div>
+          <div><dt>Validation loss</dt><dd id="validation-loss">2.3298</dd></div>
+        </dl>
+        <p class="panel-note" id="epoch-note">Restored checkpoint with the lowest validation loss.</p>
+        <details class="data-details">
+          <summary>Read the validation data</summary>
+          <table class="data-table" id="validation-data">
+            <thead><tr><th scope="col">Epoch</th><th scope="col">Accuracy</th><th scope="col">Loss</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td>3.64%</td><td>5.2422</td></tr>
+              <tr><th scope="row">2</th><td>14.76%</td><td>4.3110</td></tr>
+              <tr><th scope="row">3</th><td>29.10%</td><td>3.5221</td></tr>
+              <tr><th scope="row">4</th><td>38.89%</td><td>2.9812</td></tr>
+              <tr><th scope="row">5</th><td>48.23%</td><td>2.6931</td></tr>
+              <tr><th scope="row">6</th><td>53.77%</td><td>2.5058</td></tr>
+              <tr><th scope="row">7</th><td>57.64%</td><td>2.3809</td></tr>
+              <tr><th scope="row">8</th><td>59.84%</td><td>2.3576</td></tr>
+              <tr><th scope="row">9</th><td>61.30%</td><td>2.3964</td></tr>
+              <tr><th scope="row">10</th><td>62.32%</td><td>2.3315</td></tr>
+              <tr class="restored"><th scope="row">11</th><td>63.60%</td><td>2.3298</td></tr>
+              <tr><th scope="row">12</th><td>64.06%</td><td>2.3870</td></tr>
+              <tr><th scope="row">13</th><td>64.34%</td><td>2.4259</td></tr>
+              <tr><th scope="row">14</th><td>65.08%</td><td>2.4941</td></tr>
+              <tr><th scope="row">15</th><td>65.67%</td><td>2.5529</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+      <details class="training-figure data-details">
+        <summary>View both training curves</summary>
+        <p class="panel-note">The notebook measured classification across 333 labels. The ranking exercise uses a separate synthetic gallery.</p>
+        <img src="figures/baseline.svg" width="960" height="420" loading="lazy" alt="Training curves from the original notebook. Validation loss reaches its minimum at epoch 11 as validation accuracy continues to rise.">
+      </details>
+    </section>
+
+    <section class="chapter shell" id="ranking" data-moment="ranking" aria-labelledby="ranking-title">
+      <div class="chapter-copy">
+        <p class="chapter-number">04 <span>Similarity ranking</span></p>
+        <h2 id="ranking-title">From a face vector to three people</h2>
+        <p>A matcher finds a face, crops it, and represents it as a list of numbers called a feature vector. The gallery photos go through the same steps. Cosine similarity compares the vectors’ directions. A score closer to 1 means the directions are more alike.</p>
+        <p>Several reference photos can belong to the same person. Keep the highest-scoring photo for each person before taking the top three.</p>
+      </div>
+      <div class="lesson-panel">
+        <fieldset class="choice">
+          <legend>Compare ranking methods</legend>
+          <label><input type="radio" name="ranking" value="photos" checked><span>All photos</span></label>
+          <label><input type="radio" name="ranking" value="people"><span>One per person</span></label>
+        </fieldset>
+        <table class="data-table ranking-table">
+          <caption>Top three results from a synthetic gallery</caption>
+          <thead><tr><th scope="col">Person</th><th scope="col">Photo</th><th scope="col">Cosine</th></tr></thead>
+          <tbody id="ranking-results">
+            <tr><th scope="row">A</th><td>p1</td><td>0.96</td></tr>
+            <tr><th scope="row">A</th><td>p2</td><td>0.91</td></tr>
+            <tr><th scope="row">B</th><td>p3</td><td>0.87</td></tr>
+          </tbody>
+        </table>
+        <p class="panel-note" id="ranking-note" role="status">A occupies two of the three slots because both reference photos score highly.</p>
+      </div>
+    </section>
+
+    <section class="evaluation shell" aria-labelledby="evaluation-title">
+      <h2 id="evaluation-title">Measuring resemblance</h2>
+      <p>Classifier accuracy measures how often a model predicts the right label. To evaluate resemblance, give reviewers the same query photos and candidate gallery across methods, and hide which method produced each list. Count how often reviewers approve at least one of the top three.</p>
+      <p>The training lesson uses the notebook’s saved results. The ranking lesson uses illustrative scores. A held-out review of real rankings is still planned.</p>
+      <a class="evidence-link" href="https://github.com/Punyansh26/Celebmatch/blob/main/docs/experiments/10-human-evaluation.md">Read the evaluation plan</a>
+    </section>
+
+    <!-- local-lab:start -->
+    <aside class="apply-lesson shell" aria-labelledby="apply-title">
+      <div>
+        <h2 id="apply-title">Try the local photo lab</h2>
+        <p>See the ranking on real portraits. The default lab uses a simple gradient descriptor and a two-person demo gallery. Its scores describe photo features, and human review would be needed to judge how convincing the matches are.</p>
+      </div>
+      <a class="primary lesson-start" href="/match">Open photo lab <span aria-hidden="true">↗</span></a>
+    </aside>
+    <!-- local-lab:end -->
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-content">
+      <a href="./" class="brand"><span class="brand-symbol" aria-hidden="true"></span>CelebMatch</a>
+      <a href="https://github.com/Punyansh26/Celebmatch">Notebook and research notes <span class="arrow" aria-hidden="true">↗</span></a>
+      <a href="https://github.com/Punyansh26/Celebmatch#demo-portrait-credits">Portraits via NASA and the U.S. Navy</a>
+    </div>
+  </footer>
+</body>
+</html>

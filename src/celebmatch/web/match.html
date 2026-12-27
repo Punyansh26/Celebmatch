@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare a photo with a gallery and find the closest celebrity resemblance.">
+  <meta name="theme-color" content="#141e19">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta property="og:title" content="CelebMatch | Photo lab">
+  <meta property="og:description" content="Compare a photo with a local reference gallery.">
+  <meta property="og:type" content="website">
+  <title>Photo lab | CelebMatch</title>
+  <link rel="icon" href="/static/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-content">
+      <a class="brand" href="/" aria-label="CelebMatch home">
+        <span class="brand-symbol" aria-hidden="true"></span>
+        CelebMatch
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="/">Lessons</a>
+        <a class="nav-action" href="/match" aria-current="page">Photo lab</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="main">
+    <div class="workspace" data-enter>
+      <section class="intro" aria-labelledby="hero-title">
+        <h1 id="hero-title">Compare a photo</h1>
+        <p class="lead">Choose a photo with one face to find its closest match in the reference gallery.</p>
+
+        <section id="upload" class="upload-area" aria-labelledby="upload-title">
+          <span class="upload-symbol" aria-hidden="true">↑</span>
+          <div class="upload-copy">
+            <h2 id="upload-title">Add a photo</h2>
+            <p id="file-rules">JPEG, PNG or WebP up to 8 MB</p>
+          </div>
+          <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+          <button id="choose" class="primary" type="button" aria-describedby="file-rules">Choose photo</button>
+          <p class="drop-hint">You can also drag and drop a photo here.</p>
+        </section>
+
+        <div class="upload-tools">
+          <button class="text-button" id="try-photo" type="button">Try an example</button>
+          <button class="text-button" id="clear" type="button" hidden>Clear photo</button>
+        </div>
+        <p class="status" id="upload-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="viewer dark" aria-label="Portrait comparison" data-moment="match-result">
+        <div class="viewer-bar">
+          <h2 id="viewer-title" tabindex="-1">Example portraits</h2>
+          <span id="gallery-status" class="gallery-status" hidden></span>
+        </div>
+        <div class="portrait-pair">
+          <figure class="portrait input-portrait">
+            <figcaption id="input-caption">Eileen Collins</figcaption>
+            <img id="input-portrait" src="/demo/collins" alt="Portrait of Eileen Collins" width="325" height="410">
+          </figure>
+          <figure class="portrait match-portrait">
+            <figcaption id="match-caption">Grace Hopper</figcaption>
+            <img id="match-portrait" src="/demo/hopper" alt="Portrait of Grace Hopper" width="352" height="440">
+          </figure>
+        </div>
+        <div id="viewer-foot" class="viewer-foot">
+          <p id="viewer-note">Choose a photo to see it alongside its closest match.</p>
+          <span id="top-score" hidden></span>
+        </div>
+        <ol id="more-matches" class="more-matches" aria-label="More matches" start="2" hidden></ol>
+      </section>
+    </div>
+
+    <section class="guide" id="how-it-works" aria-labelledby="guide-title">
+      <div class="guide-heading">
+        <h2 id="guide-title">How it works</h2>
+        <p class="lead">Resemblance can change with angle, lighting and expression. Read the <a class="text-link" href="/#ranking">ranking lesson</a> for more on the scoring.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Choose a clear photo</h3>
+          <p>Use a well-lit photo with one face looking at the camera.</p>
+        </li>
+        <li>
+          <h3>Compare faces</h3>
+          <p>CelebMatch finds the face and compares its features with reference portraits.</p>
+        </li>
+        <li>
+          <h3>Explore your matches</h3>
+          <p>Scores closer to 1 indicate greater resemblance between photo features.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-content">
+      <a href="/" class="brand"><span class="brand-symbol" aria-hidden="true"></span>CelebMatch</a>
+      <p>Matching runs locally. The server keeps uploads in memory.</p>
+      <a href="https://github.com/Punyansh26/Celebmatch#demo-portrait-credits">Portraits via NASA and the U.S. Navy</a>
+    </div>
+  </footer>
+</body>
+</html>

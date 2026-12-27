@@ -2,9 +2,11 @@
 
 # From one photograph to three references
 
-**Proposed local experiment** · Check image orientation, decode, detect one face, align landmarks, run the chosen encoder and normalize the vector. Apply precisely the same transformation to gallery photos and queries. Follow the encoder's own color and scaling requirements. [OpenCV's detection and alignment example](https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html) supplies a CPU baseline.
+The local app corrects EXIF orientation, decodes and bounds the image size, and requires one detectable face. The default encoder crops the LBP face box and extracts a HOG descriptor. The optional YuNet and SFace encoder aligns landmarks and extracts a learned face embedding. Gallery indexing and query processing share the same encoder and normalize the resulting vectors. [Configure the encoder and gallery](../../README.md#use-your-own-reference-gallery)
 
-Reject undecodable images. For no detection, ask for a clearer photo. For several faces, ask the user to crop one. Never silently select the largest face. Keep uploaded images and query vectors out of persistent logs.
+The gallery is a local SQLite index with one feature vector and cropped thumbnail per accepted reference photo. The service loads it into memory on startup. The index records the encoder version and, for ONNX models, the file digests. This keeps queries and references in the same feature space. An unsuccessful index build leaves the previous index in place.
+
+Undecodable photos, photos without a detectable face, and photos with several detections receive specific feedback. The server processes uploads in memory. Browser previews are released when the user clears or replaces the photo.
 
 ## Ranking by hand
 

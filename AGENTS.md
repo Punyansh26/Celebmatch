@@ -19,24 +19,24 @@ Global MCP servers, apps, and plugins configured in this environment belong to d
 **CelebMatch** (`https://github.com/Punyansh26/Celebmatch`) is a work-in-progress application that matches an uploaded photo to the closest visual celebrity look-alike.
 
 - Matching is **photo-based**, not identity-based: angle, expression, lighting, and hairstyle change the visual match. A result is a visual similarity comparison, never an identity claim.
-- **Current status:** Early prototype consisting of a single TensorFlow/Keras CNN classification notebook (`celeb_lookalike.ipynb`). There is no photo upload UI, face-embedding pipeline, or similarity search yet.
-- **Planned direction:** Upload a user photo -> detect/align face & extract a face embedding -> compare embeddings against a celebrity reference index -> return the closest visual match(es) with similarity scores.
+- **Current status:** Static computer vision showcase with interactive lessons, plus a local FastAPI photo lab with face detection, cosine similarity search, and a two-portrait demo gallery.
+- **Encoders:** LBP face detection and HOG descriptors by default. Local OpenCV YuNet and SFace ONNX files enable landmark alignment and learned embeddings.
 
 ## Repository Layout
 
-- `celeb_lookalike.ipynb` — Initial TensorFlow/Keras CNN classifier trained on the Kaggle [Celebrity Database (332 Names)](https://www.kaggle.com/datasets/mhmaslam/celebrity-database-332-names/data) at 224×224 RGB.
-- `README.md` — Project overview, local notebook setup steps, and roadmap summary.
-- `data/` — Local dataset workspace (empty in git; keep large datasets, downloaded images, and model weights untracked).
-- `docs/` — Project documentation folders (currently empty scaffolds):
-  - `docs/archtecture/` *(note current spelling on disk)*
-  - `docs/datasets/`
-  - `docs/deployment/`
-  - `docs/plan/`
-  - `docs/research/`
-- `tests/` — Automated tests (currently empty; add tests here as modules and services are built).
-- `.codex/config.toml` — Project-scoped Codex configuration disabling apps/plugins/MCP auto-install for this repository.
+- `src/celebmatch/` contains the FastAPI app, vision pipeline, index builder, browser UI, static site exporter, and bundled demo portraits.
+- `celeb_lookalike.ipynb` is the initial TensorFlow/Keras classifier trained on the Kaggle [Celebrity Database (332 Names)](https://www.kaggle.com/datasets/mhmaslam/celebrity-database-332-names/data) at 224 × 224 RGB.
+- `README.md` has the showcase export, local app, gallery, and notebook commands.
+- `data/` and `models/` hold local references, generated indexes, and optional model weights.
+- `docs/` contains architecture, dataset, deployment, experiment, and research notes.
+- `tests/` covers the static export, local app, index, upload validation, and ranking.
+- `.codex/config.toml` is the project-scoped Codex configuration.
 
 ## Setup & Known Gotchas
+
+- **Showcase:** In `AIML`, run `python -m src.celebmatch.showcase` to export the educational website to `dist/`.
+- **App:** In `AIML`, install `requirements.txt` and run `python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000` from the repository root.
+- **Gallery:** Build with `python -m src.celebmatch.index data/references data/gallery.sqlite`. Set `CELEBMATCH_INDEX` when starting the app to use that index. Rebuild with the same vision settings whenever reference photos or model weights change.
 
 - **Python environments (Conda — required for local runs):** Use the existing Miniconda environments rather than creating ad-hoc venvs:
   - **`AIML`** (`conda activate AIML` / `/home/rtx/miniconda3/envs/AIML`, Python 3.12) — default environment for general ML, PyTorch, vision, and notebook work.
