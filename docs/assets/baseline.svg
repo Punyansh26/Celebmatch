@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="system-ui, sans-serif" font-size="14" fill="#162e41" role="img" aria-labelledby="title desc">
+<title id="title">CelebMatch classifier • saved training log</title><desc id="desc">Accuracy increases for both sets. Validation loss reaches its minimum in epoch 11 and then rises through epoch 15.</desc>
+<rect width="960" height="420" rx="16" fill="#f5f8fa"/>
+<text x="30" y="37" text-anchor="start" font-size="21" font-weight="700">CelebMatch   /   Saved classifier run</text>
+<path d="M652 32 L676 32" stroke="#18579d" stroke-width="3" />
+<text x="683" y="37" text-anchor="start" >Training</text>
+<path d="M789 32 L813 32" stroke="#ae3d17" stroke-width="3" stroke-dasharray="7 3"/>
+<text x="820" y="37" text-anchor="start" >Validation</text>
+<text x="70" y="82" text-anchor="start" font-size="17" font-weight="600">Accuracy</text>
+<path d="M70 336.0 L462 336.0" stroke="#d1dce2" stroke-width="1" />
+<text x="60" y="341.0" text-anchor="end" >0%</text>
+<path d="M70 280.0 L462 280.0" stroke="#d1dce2" stroke-width="1" />
+<text x="60" y="285.0" text-anchor="end" >20%</text>
+<path d="M70 224.0 L462 224.0" stroke="#d1dce2" stroke-width="1" />
+<text x="60" y="229.0" text-anchor="end" >40%</text>
+<path d="M70 168.0 L462 168.0" stroke="#d1dce2" stroke-width="1" />
+<text x="60" y="173.0" text-anchor="end" >60%</text>
+<path d="M70 112.0 L462 112.0" stroke="#d1dce2" stroke-width="1" />
+<text x="60" y="117.0" text-anchor="end" >80%</text>
+<text x="70" y="359" text-anchor="middle" >1</text>
+<text x="126" y="359" text-anchor="middle" >3</text>
+<text x="182" y="359" text-anchor="middle" >5</text>
+<text x="238" y="359" text-anchor="middle" >7</text>
+<text x="294" y="359" text-anchor="middle" >9</text>
+<text x="350" y="359" text-anchor="middle" >11</text>
+<text x="406" y="359" text-anchor="middle" >13</text>
+<text x="462" y="359" text-anchor="middle" >15</text>
+<path d="M350 98 L350 336" stroke="#45505e" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="350" y="95" text-anchor="middle" font-size="12">Restored</text>
+<polyline points="70,332.95 98,319.14 126,288.68 154,254.35 182,223.58 210,200.96 238,185.0 266,172.93 294,163.02 322,155.96 350,149.18 378,143.84 406,139.58 434,129.7 462,124.96" fill="none" stroke="#18579d" stroke-width="3" />
+<circle cx="70" cy="332.95" r="2.5" fill="#18579d"/>
+<circle cx="98" cy="319.14" r="2.5" fill="#18579d"/>
+<circle cx="126" cy="288.68" r="2.5" fill="#18579d"/>
+<circle cx="154" cy="254.35" r="2.5" fill="#18579d"/>
+<circle cx="182" cy="223.58" r="2.5" fill="#18579d"/>
+<circle cx="210" cy="200.96" r="2.5" fill="#18579d"/>
+<circle cx="238" cy="185.0" r="2.5" fill="#18579d"/>
+<circle cx="266" cy="172.93" r="2.5" fill="#18579d"/>
+<circle cx="294" cy="163.02" r="2.5" fill="#18579d"/>
+<circle cx="322" cy="155.96" r="2.5" fill="#18579d"/>
+<circle cx="350" cy="149.18" r="2.5" fill="#18579d"/>
+<circle cx="378" cy="143.84" r="2.5" fill="#18579d"/>
+<circle cx="406" cy="139.58" r="2.5" fill="#18579d"/>
+<circle cx="434" cy="129.7" r="2.5" fill="#18579d"/>
+<circle cx="462" cy="124.96" r="2.5" fill="#18579d"/>
+<polyline points="70,325.81 98,294.67 126,254.52 154,220.67 182,200.96 210,185.44 238,174.61 266,168.45 294,164.36 322,161.5 350,157.92 378,156.63 406,155.85 434,153.78 462,152.12" fill="none" stroke="#ae3d17" stroke-width="3" stroke-dasharray="7 3"/>
+<circle cx="70" cy="325.81" r="2.5" fill="#ae3d17"/>
+<circle cx="98" cy="294.67" r="2.5" fill="#ae3d17"/>
+<circle cx="126" cy="254.52" r="2.5" fill="#ae3d17"/>
+<circle cx="154" cy="220.67" r="2.5" fill="#ae3d17"/>
+<circle cx="182" cy="200.96" r="2.5" fill="#ae3d17"/>
+<circle cx="210" cy="185.44" r="2.5" fill="#ae3d17"/>
+<circle cx="238" cy="174.61" r="2.5" fill="#ae3d17"/>
+<circle cx="266" cy="168.45" r="2.5" fill="#ae3d17"/>
+<circle cx="294" cy="164.36" r="2.5" fill="#ae3d17"/>
+<circle cx="322" cy="161.5" r="2.5" fill="#ae3d17"/>
+<circle cx="350" cy="157.92" r="5" fill="#ae3d17"/>
+<circle cx="378" cy="156.63" r="2.5" fill="#ae3d17"/>
+<circle cx="406" cy="155.85" r="2.5" fill="#ae3d17"/>
+<circle cx="434" cy="153.78" r="2.5" fill="#ae3d17"/>
+<circle cx="462" cy="152.12" r="2.5" fill="#ae3d17"/>
+<text x="540" y="82" text-anchor="start" font-size="17" font-weight="600">Cross-entropy loss</text>
+<path d="M540 336.0 L932 336.0" stroke="#d1dce2" stroke-width="1" />
+<text x="530" y="341.0" text-anchor="end" >0</text>
+<path d="M540 280.0 L932 280.0" stroke="#d1dce2" stroke-width="1" />
+<text x="530" y="285.0" text-anchor="end" >1.5</text>
+<path d="M540 224.0 L932 224.0" stroke="#d1dce2" stroke-width="1" />
+<text x="530" y="229.0" text-anchor="end" >3</text>
+<path d="M540 168.0 L932 168.0" stroke="#d1dce2" stroke-width="1" />
+<text x="530" y="173.0" text-anchor="end" >4.5</text>
+<path d="M540 112.0 L932 112.0" stroke="#d1dce2" stroke-width="1" />
+<text x="530" y="117.0" text-anchor="end" >6</text>
+<text x="540" y="359" text-anchor="middle" >1</text>
+<text x="596" y="359" text-anchor="middle" >3</text>
+<text x="652" y="359" text-anchor="middle" >5</text>
+<text x="708" y="359" text-anchor="middle" >7</text>
+<text x="764" y="359" text-anchor="middle" >9</text>
+<text x="820" y="359" text-anchor="middle" >11</text>
+<text x="876" y="359" text-anchor="middle" >13</text>
+<text x="932" y="359" text-anchor="middle" >15</text>
+<path d="M820 98 L820 336" stroke="#45505e" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="820" y="95" text-anchor="middle" font-size="12">Restored</text>
+<polyline points="540,125.62 568,152.29 596,188.39 624,220.05 652,243.98 680,259.96 708,270.81 736,278.66 764,284.57 792,288.95 820,293.28 848,296.19 876,297.81 904,303.06 932,305.95" fill="none" stroke="#18579d" stroke-width="3" />
+<circle cx="540" cy="125.62" r="2.5" fill="#18579d"/>
+<circle cx="568" cy="152.29" r="2.5" fill="#18579d"/>
+<circle cx="596" cy="188.39" r="2.5" fill="#18579d"/>
+<circle cx="624" cy="220.05" r="2.5" fill="#18579d"/>
+<circle cx="652" cy="243.98" r="2.5" fill="#18579d"/>
+<circle cx="680" cy="259.96" r="2.5" fill="#18579d"/>
+<circle cx="708" cy="270.81" r="2.5" fill="#18579d"/>
+<circle cx="736" cy="278.66" r="2.5" fill="#18579d"/>
+<circle cx="764" cy="284.57" r="2.5" fill="#18579d"/>
+<circle cx="792" cy="288.95" r="2.5" fill="#18579d"/>
+<circle cx="820" cy="293.28" r="2.5" fill="#18579d"/>
+<circle cx="848" cy="296.19" r="2.5" fill="#18579d"/>
+<circle cx="876" cy="297.81" r="2.5" fill="#18579d"/>
+<circle cx="904" cy="303.06" r="2.5" fill="#18579d"/>
+<circle cx="932" cy="305.95" r="2.5" fill="#18579d"/>
+<polyline points="540,140.29 568,175.06 596,204.51 624,224.7 652,235.46 680,242.45 708,247.11 736,247.98 764,246.53 792,248.96 820,249.02 848,246.89 876,245.43 904,242.89 932,240.69" fill="none" stroke="#ae3d17" stroke-width="3" stroke-dasharray="7 3"/>
+<circle cx="540" cy="140.29" r="2.5" fill="#ae3d17"/>
+<circle cx="568" cy="175.06" r="2.5" fill="#ae3d17"/>
+<circle cx="596" cy="204.51" r="2.5" fill="#ae3d17"/>
+<circle cx="624" cy="224.7" r="2.5" fill="#ae3d17"/>
+<circle cx="652" cy="235.46" r="2.5" fill="#ae3d17"/>
+<circle cx="680" cy="242.45" r="2.5" fill="#ae3d17"/>
+<circle cx="708" cy="247.11" r="2.5" fill="#ae3d17"/>
+<circle cx="736" cy="247.98" r="2.5" fill="#ae3d17"/>
+<circle cx="764" cy="246.53" r="2.5" fill="#ae3d17"/>
+<circle cx="792" cy="248.96" r="2.5" fill="#ae3d17"/>
+<circle cx="820" cy="249.02" r="5" fill="#ae3d17"/>
+<circle cx="848" cy="246.89" r="2.5" fill="#ae3d17"/>
+<circle cx="876" cy="245.43" r="2.5" fill="#ae3d17"/>
+<circle cx="904" cy="242.89" r="2.5" fill="#ae3d17"/>
+<circle cx="932" cy="240.69" r="2.5" fill="#ae3d17"/>
+<text x="480" y="396" text-anchor="middle" >Epoch   •   Second fit starts at 11. Weights restored by minimum validation loss.</text>
+</svg>

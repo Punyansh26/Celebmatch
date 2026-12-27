@@ -1,0 +1,22 @@
+# Project-scoped Codex configuration for CelebMatch.
+# Loaded automatically by Codex when this repository is trusted.
+# See root AGENTS.md for full project context and strict account rules.
+#
+# STRICT ACCOUNT POLICY:
+# Global MCP servers, apps, and plugins in this environment are connected to
+# different accounts. This repository strictly uses only RTX or Punyansh
+# accounts (GitHub, Cloudflare, Vercel, and all other services).
+
+[features]
+# Disable Codex apps/connectors, plugins, and automatic MCP installs from skills
+# so tools authenticated to unrelated accounts are not exposed in this repo.
+apps = false
+plugins = false
+remote_plugin = false
+skill_mcp_dependency_install = false
+
+# To also hard-disable specific MCP servers inherited from ~/.codex/config.toml,
+# add matching blocks below using their exact server names from ~/.codex/config.toml:
+#
+# [mcp_servers.<server_name>]
+# enabled = false
