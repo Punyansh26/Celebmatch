@@ -2,6 +2,15 @@
 
 CelebMatch is a local portrait-matching application and a reproducible comparison of face representations. The browser compares a query against a reference gallery and returns its top three distinct visual matches. The training pipeline builds each learned model from scratch in PyTorch.
 
+## Open the portfolio
+
+```bash
+conda activate AIML
+python -m src.celebmatch.showcase dist/portfolio
+```
+
+Open `dist/portfolio/index.html` in a browser or publish that directory to a static host. The case study lets a reviewer trace a real HOG match, inspect all seven representations, compare LFW and synthetic results, and view reconstruction and generation grids. It includes the earlier vision lessons. [Presentation guide and résumé entry](docs/portfolio-demo.md)
+
 ## Run the studio
 
 ```bash
@@ -10,9 +19,9 @@ python -m pip install -r requirements.txt
 python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open [CelebMatch](http://127.0.0.1:8000). The app starts with two credited demo portraits and a CPU HOG matcher. Upload a single-face JPEG, PNG or WebP up to 8 MB, or try the example. The sample query is also in the demo gallery, so its first result is a workflow check. Uploads are processed in memory. Cosine scores measure feature-vector proximity and have no probability calibration.
+Open the [portfolio](http://127.0.0.1:8000) or go to the [upload studio](http://127.0.0.1:8000/match). The studio starts with two credited demo portraits and a CPU HOG matcher. Upload a single-face JPEG, PNG or WebP up to 8 MB, or try the example. The sample query is also in the demo gallery, so its first result is a workflow check. Uploads are processed in memory. Cosine scores measure feature-vector proximity and have no probability calibration.
 
-The benchmark on the home page contains measured results from the offline synthetic verification run. Point the app at a local experiment with `CELEBMATCH_REPORT=runs/my-run/report.json` before starting it. A report can show retrieval metrics, reconstructed portraits, and generated sample grids.
+The portfolio shows the LFW and synthetic aggregate results. To display a full local experiment in the upload studio, point the app at it with `CELEBMATCH_REPORT=runs/my-run/report.json` before starting it. A report can show retrieval metrics, reconstructed portraits, and generated sample grids.
 
 ## Compare models
 
@@ -55,7 +64,7 @@ For landmark alignment, prepare the dataset with `--yunet models/face_detection_
 
 ## Lessons and tests
 
-Open [the earlier lessons](http://127.0.0.1:8000/lessons/) from the studio. To publish those browser-only lessons, export the standalone site with `python -m src.celebmatch.showcase` and serve or publish `dist/`.
+Open [the vision lessons](http://127.0.0.1:8000/lessons/) from the portfolio. The standalone export includes them under `lessons/`.
 
 ```bash
 python -m pip install httpx

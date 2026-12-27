@@ -13,6 +13,7 @@ MAX_BYTES = 8 * 1024 * 1024
 MAX_PIXELS = 24_000_000
 FORMATS = {"JPEG", "PNG", "WEBP"}
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+HOG_SETTINGS = {"pixels_per_cell": (12, 12), "cells_per_block": (2, 2)}
 
 
 class PhotoError(ValueError):
@@ -86,9 +87,12 @@ class HogEncoder:
         return hog_features(face), portrait_crop(image, box)
 
 
+def hog_pixels(face: Image.Image) -> Image.Image:
+    return face.convert("L").resize((96, 96), Image.Resampling.LANCZOS)
+
+
 def hog_features(face: Image.Image) -> np.ndarray:
-    gray = face.convert("L").resize((96, 96), Image.Resampling.LANCZOS)
-    return feature.hog(np.asarray(gray), pixels_per_cell=(12, 12), cells_per_block=(2, 2))
+    return feature.hog(np.asarray(hog_pixels(face)), **HOG_SETTINGS)
 
 
 class SFaceEncoder:

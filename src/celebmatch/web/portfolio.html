@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CelebMatch is an end-to-end computer vision project. Step through a portrait match, compare model architectures, and read the experiment results.">
+  <meta name="theme-color" content="#182337">
+  <title>CelebMatch | From portrait to ranked match</title>
+  <link rel="icon" href="static/favicon.png" type="image/png">
+  <link rel="stylesheet" href="static/portfolio.css">
+  <script src="static/portfolio.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top" id="page-top">
+    <div class="site-width top-inner">
+      <a class="brand" href="#page-top" aria-label="CelebMatch home"><span class="brand-icon" aria-hidden="true"></span>CelebMatch</a>
+      <nav aria-label="Main navigation">
+        <a href="#trace">Trace a match</a>
+        <a href="#models">Models</a>
+        <a href="#results">Results</a>
+      </nav>
+      <a class="source-link" href="https://github.com/Punyansh26/Celebmatch">Source code <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="trace" aria-labelledby="hero-title">
+      <div class="site-width hero-grid">
+        <div class="hero-copy">
+          <p class="category"><span aria-hidden="true"></span> Computer vision case study</p>
+          <h1 id="hero-title">How a machine<br class="desktop-break"> compares <em>faces.</em></h1>
+          <p class="lead">I built a portrait retrieval system, trained six models from scratch, and tested what each representation actually learned.</p>
+          <div class="hero-actions">
+            <a class="button filled" href="#models">Explore the models <span aria-hidden="true">↓</span></a>
+            <!-- local-lab:start -->
+            <a class="button outline" href="/match">Open upload studio <span aria-hidden="true">↗</span></a>
+            <!-- local-lab:end -->
+          </div>
+          <dl class="hero-facts">
+            <div><dt>Representations</dt><dd>7 tested</dd></div>
+            <div><dt>Implementation</dt><dd>PyTorch · FastAPI</dd></div>
+          </dl>
+        </div>
+
+        <article class="inspector" aria-label="Interactive portrait trace">
+          <div class="inspector-head">
+            <div>
+              <p class="plate-tag">HOG baseline</p>
+              <h2>Trace a match</h2>
+            </div>
+            <div class="portrait-controls" role="group" aria-label="Example query">
+              <button type="button" data-portrait="collins" aria-label="Use Eileen Collins" aria-pressed="true"><img src="demo/collins.jpg" width="42" height="42" alt=""></button>
+              <button type="button" data-portrait="hopper" aria-label="Use Grace Hopper" aria-pressed="false"><img src="demo/hopper.jpg" width="42" height="42" alt=""></button>
+            </div>
+          </div>
+          <div class="inspector-screen">
+            <div class="photo-frame" id="trace-photo-frame">
+              <img id="trace-visual" src="demo/collins.jpg" width="325" height="410" alt="Eileen Collins in a spacesuit">
+              <div id="face-box" hidden aria-hidden="true"></div>
+            </div>
+            <ol id="trace-ranking" class="trace-ranking" hidden></ol>
+            <div class="readout">
+              <span id="trace-figure-label">Eileen Collins</span>
+              <span id="trace-value">LBP detector</span>
+            </div>
+          </div>
+          <div class="trace-controls" role="group" aria-label="Trace stage">
+            <button type="button" data-stage="detect" aria-pressed="true"><span>01</span>Detect</button>
+            <button type="button" data-stage="crop" aria-pressed="false"><span>02</span>Crop</button>
+            <button type="button" data-stage="encode" aria-pressed="false"><span>03</span>Encode</button>
+            <button type="button" data-stage="rank" aria-pressed="false"><span>04</span>Rank</button>
+          </div>
+          <div class="vector-view" id="vector-view" hidden>
+            <div id="vector-strip" aria-label="First 48 values of the HOG vector"></div>
+          </div>
+          <p id="trace-description" class="trace-description" aria-live="polite">The LBP cascade locates one face in the source photo. Try the next steps to see the crop, orientation features, and rankings.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section site-width" id="system" aria-labelledby="system-title">
+      <div class="section-intro">
+        <h2 id="system-title">One system, two paths.</h2>
+        <p>The gallery stores reference vectors ahead of time. A query photo only needs one pass through the same cropper and encoder before it can be compared.</p>
+      </div>
+      <div class="systems">
+        <article class="system-lane">
+          <h3>Offline · train and index</h3>
+          <ol>
+            <li><strong>Prepare portraits</strong><span>Detect faces, remove duplicate crops, and split by person.</span></li>
+            <li><strong>Train and select</strong><span>Save task-specific checkpoints using development metrics.</span></li>
+            <li><strong>Build the gallery</strong><span>Store unit vectors and cropped thumbnails in SQLite.</span></li>
+          </ol>
+        </article>
+        <article class="system-lane serving">
+          <h3>Online · serve a match</h3>
+          <ol>
+            <li><strong>Validate the photo</strong><span>Decode the upload in memory and require one visible face.</span></li>
+            <li><strong>Extract a vector</strong><span>Apply the indexed cropper and encoder, then L2-normalize.</span></li>
+            <li><strong>Rank the gallery</strong><span>Take dot products and keep the top photo per person.</span></li>
+          </ol>
+        </article>
+      </div>
+      <div class="source-row">
+        <a href="https://github.com/Punyansh26/Celebmatch/blob/main/src/celebmatch/lab/data.py">Data preparation</a>
+        <a href="https://github.com/Punyansh26/Celebmatch/blob/main/src/celebmatch/index.py">SQLite index</a>
+        <a href="https://github.com/Punyansh26/Celebmatch/blob/main/src/celebmatch/app.py">FastAPI app</a>
+      </div>
+    </section>
+
+    <section class="section architect" id="models" aria-labelledby="models-title">
+      <div class="site-width">
+        <div class="section-intro">
+          <h2 id="models-title">Inside the models.</h2>
+          <p>Choose a representation to inspect the forward pass, the training objective, and the vector that goes into search.</p>
+        </div>
+        <div class="model-tabs" role="group" aria-label="Model architecture">
+          <button type="button" data-model="metric" aria-pressed="true">Contrastive CNN</button>
+          <button type="button" data-model="hog" aria-pressed="false">HOG</button>
+          <button type="button" data-model="ae" aria-pressed="false">Autoencoder</button>
+          <button type="button" data-model="vae" aria-pressed="false">VAE</button>
+          <button type="button" data-model="aae" aria-pressed="false">Adversarial AE</button>
+          <button type="button" data-model="dcgan" aria-pressed="false">DCGAN</button>
+          <button type="button" data-model="wgan-gp" aria-pressed="false">WGAN-GP</button>
+        </div>
+        <article class="model-canvas" aria-labelledby="model-name">
+          <div class="model-info">
+            <h3 id="model-name">Contrastive CNN</h3>
+            <p id="model-summary">Learn an embedding by pulling together different views of the same training person and separating views from other people.</p>
+            <dl class="model-notes">
+              <div><dt>Training objective</dt><dd id="model-loss">Supervised contrastive loss</dd></div>
+              <div><dt>Vector used in search</dt><dd id="model-vector">L2-normalized projection of the convolutional features.</dd></div>
+            </dl>
+          </div>
+          <div class="diagram">
+            <div id="diagram-paths"></div>
+            <div id="diagram-detail" class="diagram-detail" aria-live="polite"></div>
+          </div>
+        </article>
+        <div class="source-row">
+          <a href="https://github.com/Punyansh26/Celebmatch/blob/main/src/celebmatch/lab/models.py">Inspect the model code</a>
+          <a href="https://github.com/Punyansh26/Celebmatch/blob/main/src/celebmatch/lab/training.py">Inspect the training loop</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section site-width" id="results" aria-labelledby="results-title">
+      <div class="section-intro">
+        <h2 id="results-title">Read the evidence.</h2>
+        <p>Models share the same gallery and test photos. The experiment holds out entire people, then asks whether another portrait of the query person appears near the top.</p>
+      </div>
+      <div id="dataset-tabs" class="dataset-tabs chart-tabs" role="group" aria-label="Comparison dataset" hidden>
+        <button type="button" data-dataset="lfw" aria-pressed="true">LFW portraits</button>
+        <button type="button" data-dataset="synthetic" aria-pressed="false">Synthetic fixture</button>
+      </div>
+      <div class="evidence-layout">
+        <aside class="evidence-summary">
+          <p class="run-label" id="run-label">Synthetic verification run</p>
+          <div id="result-headline" class="result-headline">97.5<span>%</span></div>
+          <p id="result-callout">Top-1 retrieval for the contrastive CNN, with HOG at 57.5% in the same run.</p>
+          <div id="split-visual" class="split-visual" aria-hidden="true"></div>
+          <dl id="split-labels" class="split-labels"></dl>
+          <p id="run-details" class="run-details">40 test queries, 10 reference photos, one training seed.</p>
+        </aside>
+        <div class="chart">
+          <div class="chart-header">
+            <h3>Retrieval comparison</h3>
+            <div class="chart-tabs" role="group" aria-label="Retrieval metric">
+              <button type="button" data-metric="recall_at_1" aria-pressed="true">Recall@1</button>
+              <button type="button" data-metric="recall_at_3" aria-pressed="false">Recall@3</button>
+              <button type="button" data-metric="mrr" aria-pressed="false">MRR</button>
+            </div>
+          </div>
+          <ol id="chart-bars" class="chart-bars" aria-live="polite"></ol>
+          <p id="metric-note" class="metric-note"></p>
+        </div>
+      </div>
+      <div class="reading-notes">
+        <article><h3>What the comparison suggests</h3><p id="retrieval-interpretation">On this fixture, supervised contrastive training gave the strongest retrieval. Reconstruction and generation reward different properties of an image.</p></article>
+        <article><h3>What needs another experiment</h3><p>Same-person retrieval is a technical proxy. Real-world look-alikes require a separate test where blinded reviewers rate photos of different people.</p></article>
+      </div>
+    </section>
+
+    <section class="section samples" id="samples" aria-labelledby="samples-title">
+      <div class="site-width">
+        <div class="section-intro">
+          <h2 id="samples-title">Look at what came out.</h2>
+          <p>Inspect held-out reconstructions and prior samples from the synthetic run. The grids make it easier to spot what a score can miss.</p>
+        </div>
+        <div class="sample-panel">
+          <div class="sample-sidebar">
+            <div class="sample-type" role="group" aria-label="Sample type">
+              <button type="button" data-sample="reconstruction" aria-pressed="true">Reconstruct</button>
+              <button type="button" data-sample="generation" aria-pressed="false">Generate</button>
+            </div>
+            <label class="sample-label" for="sample-model">Model</label>
+            <select id="sample-model" class="sample-select"></select>
+            <dl id="sample-metrics" class="sample-metrics"></dl>
+            <p id="sample-note"></p>
+          </div>
+          <figure class="sample-figure">
+            <img id="sample-image" src="static/portfolio/ae-reconstruction.webp" alt="Eight drawn test portraits and their autoencoder reconstructions" width="526" height="130" loading="lazy">
+            <figcaption id="sample-caption">Inputs on top. Reconstructions below.</figcaption>
+          </figure>
+        </div>
+        <details class="protocol">
+          <summary>How the experiment was controlled</summary>
+          <p>Train, development, and test contain separate people. The development set selects checkpoints using MRR for retrieval, PSNR for reconstruction, and HOG MMD² for generation. The test set is scored after this selection.</p>
+          <p>Each gallery person has the same number of reference photos. Retrieval metrics are averaged per person, and uncertainty is estimated by bootstrapping people. The gradient-based generation metric summarizes low-level structure and can miss poor facial detail.</p>
+          <p id="provenance"></p>
+        </details>
+        <div class="source-row">
+          <a href="https://github.com/Punyansh26/Celebmatch/blob/main/src/celebmatch/lab/evaluation.py">Inspect metric implementation</a>
+          <a href="https://github.com/Punyansh26/Celebmatch/blob/main/docs/experiments/results-comparison.md">Read the results log</a>
+          <a href="https://github.com/Punyansh26/Celebmatch/blob/main/docs/experiments/10-human-evaluation.md">Read the human study protocol</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-width footer">
+    <a class="brand" href="#page-top"><span class="brand-icon" aria-hidden="true"></span>CelebMatch</a>
+    <p>Demo portraits from NASA and the U.S. Navy.</p>
+    <a href="lessons/index.html">Computer vision lessons</a>
+    <a href="https://github.com/Punyansh26/Celebmatch">GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

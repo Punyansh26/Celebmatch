@@ -23,7 +23,7 @@ The app starts with HOG and a two-portrait demo. The model lab trains a denoisin
 ## Repository Layout
 
 - `src/celebmatch/lab/` contains dataset preparation, learned models, training, evaluation and checkpoint inference.
-- `src/celebmatch/` contains the FastAPI studio, face detection, SQLite gallery builder and earlier static lessons.
+- `src/celebmatch/` contains the static portfolio, FastAPI studio, face detection, SQLite gallery builder and vision lessons.
 - `data/`, `models/` and `runs/` hold local datasets, gallery indexes, weights and experiment outputs. All three are ignored.
 - `docs/` records architecture, dataset choices and experiment protocols. `tests/` covers preparation, training, retrieval, serving and static export.
 - `.codex/config.toml` holds project-scoped Codex configuration.
@@ -31,7 +31,7 @@ The app starts with HOG and a two-portrait demo. The model lab trains a denoisin
 ## Setup and workflows
 
 - Run Python commands from the repo root in the existing `AIML` Conda environment at `/home/rtx/miniconda3/envs/AIML` (Python 3.12). Use `requirements.txt` for the studio and `requirements-ml.txt` for PyTorch training and inference. Use the existing `AIML_TF` environment for historical TensorFlow work.
-- Run `python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000` for the studio. Earlier lessons are at `/lessons/`. Export the standalone lessons with `python -m src.celebmatch.showcase`.
+- Run `python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000` for the portfolio at `/` and upload studio at `/match`. The vision lessons are at `/lessons/`. Export the standalone portfolio with `python -m src.celebmatch.showcase dist/portfolio`.
 - Use `python -m src.celebmatch.lab prepare` to create a versioned, identity-disjoint dataset without modifying sources. Run `python -m src.celebmatch.lab train` and `python -m src.celebmatch.lab evaluate` to produce tracked results. See the README and the benchmark guide for commands and dataset sources.
 - Run `python -m src.celebmatch.index data/references data/gallery.sqlite` for a named gallery. Set `CELEBMATCH_INDEX` when starting the app. Set the same `CELEBMATCH_CHECKPOINT` and optional `CELEBMATCH_YUNET` for indexing and serving. Set `CELEBMATCH_REPORT` to display a comparison run in the studio.
 - The approved `colab-mcp` binary is installed at `/home/rtx/.local/bin/colab-mcp`. The `$colab-mcp` skill is at `~/.codex/skills/colab-mcp/`. Confirm the browser account as described above before using Colab.

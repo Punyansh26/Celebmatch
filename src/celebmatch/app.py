@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .gallery import DEMO_PATH, Gallery
-from .showcase import BASELINE, WEB
+from .showcase import BASELINE, PORTFOLIO, WEB
 from .vision import MAX_BYTES, PhotoError, Vision
 
 METRICS = {
@@ -70,11 +70,15 @@ def create_app(index_path: Path | None = None, report_path: Path | None = None) 
     app.mount("/static", StaticFiles(directory=WEB), name="static")
 
     @app.get("/")
+    def portfolio():
+        return FileResponse(PORTFOLIO)
+
     @app.get("/match")
     def photo_lab():
         return FileResponse(WEB / "studio.html")
 
     @app.get("/lessons/")
+    @app.get("/lessons/index.html")
     def lessons():
         return FileResponse(WEB / "index.html")
 

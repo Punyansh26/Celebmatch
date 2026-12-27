@@ -1,3 +1,4 @@
+import json
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,8 +15,9 @@ class ShowcaseAssets(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attribute = {"img": "src", "script": "src", "link": "href"}.get(tag)
-        if attribute:
-            self.assets.append(dict(attrs)[attribute])
+        source = dict(attrs).get(attribute)
+        if source:
+            self.assets.append(source)
 
 
 class ShowcaseTests(TestCase):
@@ -24,15 +26,28 @@ class ShowcaseTests(TestCase):
             output = Path(directory) / "showcase"
             export_showcase(output)
             page = (output / "index.html").read_text(encoding="utf-8")
-
-            self.assertIn("From a face vector to three people", page)
+            self.assertIn("Trace a match", page)
+            self.assertIn('type="application/json" id="portfolio-data"', page)
             self.assertNotIn('href="/match"', page)
+            self.assertNotIn(".env", page)
             self.assertFalse((output / "match.html").exists())
 
-            parser = ShowcaseAssets()
-            parser.feed(page)
-            self.assertIn("figures/baseline.svg", parser.assets)
-            for asset in parser.assets:
-                path = urlsplit(asset)
-                self.assertFalse(path.scheme or path.netloc or path.path.startswith("/"), asset)
-                self.assertTrue((output / path.path).is_file(), asset)
+            for location in (output, output / "lessons"):
+                parser = ShowcaseAssets()
+                content = (location / "index.html").read_text(encoding="utf-8")
+                parser.feed(content)
+                for asset in parser.assets:
+                    path = urlsplit(asset)
+                    self.assertFalse(path.scheme or path.netloc or path.path.startswith("/"), asset)
+                    self.assertTrue((location / path.path).is_file(), asset)
+            lessons = (output / "lessons" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("From a face vector to three people", lessons)
+            self.assertTrue((output / "lessons" / "figures" / "baseline.svg").is_file())
+            evidence = page.split('id="portfolio-data">', 1)[1].split("</script>", 1)[0]
+            payload = json.loads(evidence)
+            self.assertEqual(payload["trace"]["dimension"], 1764)
+            self.assertEqual(len(payload["synthetic"]["models"]), 7)
+            self.assertTrue((output / "static/portfolio/wgan-gp-generation.webp").is_file())
+            for report in (payload[key] for key in ("synthetic", "lfw") if key in payload):
+                for row in report["models"]:
+                    self.assertNotIn("ranks", row["retrieval"])

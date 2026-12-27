@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "split": "test",
+  "dataset": "171858928fdd8b3eed3d0a1c8e23d60aca77ecbe0db6b476e791534239282cfc",
+  "dataset_kind": "portraits",
+  "preprocessing": "lbp-square-64-v1",
+  "dataset_people": {
+    "train": 71,
+    "test": 24,
+    "dev": 24
+  },
+  "skipped_photos": 136,
+  "config": {
+    "seed": 42,
+    "epochs": 20,
+    "batch_size": 48,
+    "learning_rate": 0.0003,
+    "dimension": 48,
+    "width": 12,
+    "beta": 0.015,
+    "critic_steps": 3,
+    "threads": 4,
+    "device": "cpu"
+  },
+  "hardware": "cpu",
+  "task_checkpoints": true,
+  "models": [
+    {
+      "model": "hog",
+      "epoch": null,
+      "retrieval": {
+        "recall_at_1": 0.4270833333333333,
+        "recall_at_3": 0.7083333333333334,
+        "mrr": 0.5846455366982327,
+        "coverage": 1.0,
+        "recall_at_1_ci95": [
+          0.2881944444444445,
+          0.5798611111111112
+        ],
+        "people": 24,
+        "queries": 64,
+        "gallery_photos": 48
+      }
+    },
+    {
+      "model": "metric",
+      "epoch": 14,
+      "retrieval": {
+        "recall_at_1": 0.513888888888889,
+        "recall_at_3": 0.732638888888889,
+        "mrr": 0.6417236470279234,
+        "coverage": 1.0,
+        "recall_at_1_ci95": [
+          0.3748263888888889,
+          0.6597222222222222
+        ],
+        "recall_at_1_delta_vs_hog": 0.08680555555555554,
+        "recall_at_1_delta_vs_hog_ci95": [
+          -0.045138888888888895,
+          0.22916666666666666
+        ],
+        "people": 24,
+        "queries": 64,
+        "gallery_photos": 48
+      }
+    },
+    {
+      "model": "ae",
+      "epoch": 20,
+      "retrieval": {
+        "recall_at_1": 0.2465277777777778,
+        "recall_at_3": 0.4201388888888889,
+        "mrr": 0.393067212988194,
+        "coverage": 1.0,
+        "recall_at_1_ci95": [
+          0.12144097222222222,
+          0.38888888888888884
+        ],
+        "recall_at_1_delta_vs_hog": -0.18055555555555558,
+        "recall_at_1_delta_vs_hog_ci95": [
+          -0.3194444444444444,
+          -0.0625
+        ],
+        "people": 24,
+        "queries": 64,
+        "gallery_photos": 48
+      },
+      "reconstruction": {
+        "mae": 0.12948918342590332,
+        "psnr_db": 15.52826907643725,
+        "photos": 112,
+        "epoch": 20
+      }
+    },
+    {
+      "model": "vae",
+      "epoch": 15,
+      "retrieval": {
+        "recall_at_1": 0.15277777777777776,
+        "recall_at_3": 0.3645833333333333,
+        "mrr": 0.3179049544818757,
+        "coverage": 1.0,
+        "recall_at_1_ci95": [
+          0.048611111111111105,
+          0.28472222222222215
+        ],
+        "recall_at_1_delta_vs_hog": -0.2743055555555555,
+        "recall_at_1_delta_vs_hog_ci95": [
+          -0.4166666666666667,
+          -0.14583333333333334
+        ],
+        "people": 24,
+        "queries": 64,
+        "gallery_photos": 48
+      },
+      "reconstruction": {
+        "mae": 0.13572731756028675,
+        "psnr_db": 15.159404391149165,
+        "photos": 112,
+        "epoch": 19
+      },
+      "generation": {
+        "hog_mmd_squared": 1.578932762145996,
+        "mean_nearest_train_hog_cosine": 0.831538736820221,
+        "sample_count": 112,
+        "train_comparison_photos": 128,
+        "epoch": 20
+      }
+    },
+    {
+      "model": "aae",
+      "epoch": 1,
+      "retrieval": {
+        "recall_at_1": 0.20833333333333334,
+        "recall_at_3": 0.3055555555555555,
+        "mrr": 0.3235948252199317,
+        "coverage": 1.0,
+        "recall_at_1_ci95": [
+          0.06944444444444443,
+          0.36111111111111116
+        ],
+        "recall_at_1_delta_vs_hog": -0.21875,
+        "recall_at_1_delta_vs_hog_ci95": [
+          -0.37855902777777783,
+          -0.045138888888888895
+        ],
+        "people": 24,
+        "queries": 64,
+        "gallery_photos": 48
+      },
+      "reconstruction": {
+        "mae": 0.14633957544962564,
+        "psnr_db": 14.547634615826066,
+        "photos": 112,
+        "epoch": 20
+      },
+      "generation": {
+        "hog_mmd_squared": 1.841465950012207,
+        "mean_nearest_train_hog_cosine": 0.8284696936607361,
+        "sample_count": 112,
+        "train_comparison_photos": 128,
+        "epoch": 6
+      }
+    },
+    {
+      "model": "dcgan",
+      "epoch": 10,
+      "retrieval": {
+        "recall_at_1": 0.048611111111111105,
+        "recall_at_3": 0.12500000000000003,
+        "mrr": 0.18634822158944261,
+        "coverage": 1.0,
+        "recall_at_1_ci95": [
+          0.006944444444444444,
+          0.10416666666666667
+        ],
+        "recall_at_1_delta_vs_hog": -0.37847222222222227,
+        "recall_at_1_delta_vs_hog_ci95": [
+          -0.5416666666666666,
+          -0.22916666666666666
+        ],
+        "people": 24,
+        "queries": 64,
+        "gallery_photos": 48
+      },
+      "generation": {
+        "hog_mmd_squared": 2.079925537109375,
+        "mean_nearest_train_hog_cosine": 0.8162502646446228,
+        "sample_count": 112,
+        "train_comparison_photos": 128,
+        "epoch": 1
+      }
+    },
+    {
+      "model": "wgan-gp",
+      "epoch": 3,
+      "retrieval": {
+        "recall_at_1": 0.06944444444444445,
+        "recall_at_3": 0.18402777777777776,
+        "mrr": 0.21133998525713005,
+        "coverage": 1.0,
+        "recall_at_1_ci95": [
+          0.006944444444444444,
+          0.16666666666666666
+        ],
+        "recall_at_1_delta_vs_hog": -0.3576388888888889,
+        "recall_at_1_delta_vs_hog_ci95": [
+          -0.5069444444444444,
+          -0.21180555555555558
+        ],
+        "people": 24,
+        "queries": 64,
+        "gallery_photos": 48
+      },
+      "generation": {
+        "hog_mmd_squared": 1.759078025817871,
+        "mean_nearest_train_hog_cosine": 0.8296762704849243,
+        "sample_count": 112,
+        "train_comparison_photos": 128,
+        "epoch": 19
+      }
+    }
+  ]
+}

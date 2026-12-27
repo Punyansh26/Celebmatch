@@ -28,7 +28,9 @@ class MatchTests(TestCase):
     def test_demo_match_and_portraits(self):
         with TestClient(create_app()) as client:
             self.assertEqual(client.get("/api/health").json(), {"ready": True, "people": 2, "demo": True})
-            self.assertIn("Find your", client.get("/").text)
+            self.assertIn("How a machine", client.get("/").text)
+            self.assertIn("Open upload studio", client.get("/").text)
+            self.assertEqual(client.get("/static/portfolio/trace.json").status_code, 200)
             self.assertIn("Pixels and filters", client.get("/lessons/").text)
             self.assertEqual(client.get("/lessons/static/lessons.js").status_code, 200)
             self.assertIn("Choose photo", client.get("/match").text)

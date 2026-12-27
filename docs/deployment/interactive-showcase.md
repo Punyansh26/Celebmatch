@@ -1,13 +1,17 @@
-[CelebMatch](../README.md) · [Section index](README.md)
+# Publish the CelebMatch case study
 
-# From notebook output to a small public demo
+Build a self-contained static portfolio in the existing AIML environment.
 
-**Proposed release sequence**
+```bash
+python -m src.celebmatch.showcase dist/portfolio
+```
 
-1. **Static case study.** Export the educational site with `python -m src.celebmatch.showcase`. It includes the [training curves](../assets/baseline.svg), a parameter calculator, a synthetic filter, and a ranking demonstration. Serve the contents of `dist/` with any static host. [Build and preview](../../README.md#build-the-portfolio-site)
-2. **Local CPU prototype.** Run the upload page at `/match` and the matcher in one local FastAPI process. Use the demo portraits or load your own index at startup. [Local setup](../../README.md#run-locally)
-3. **Optional hosted demo.** Package one service only after latency, image permissions and privacy behavior are checked. A small [FastAPI container](https://fastapi.tiangolo.com/deployment/docker/) is one candidate. No deployment is required to demonstrate the lessons.
+Open `dist/portfolio/index.html` directly or publish the contents of `dist/portfolio/` to a static host. The export works under a project subpath. All walkthrough assets are local. The earlier interactive lessons are included under `lessons/`.
 
-`POST /api/match` accepts a single photo as an `application/octet-stream` request body. It returns up to three names, reference thumbnail URLs, and cosine scores. `GET /api/health` returns gallery readiness and size after startup. The app bounds the request body and decoded pixels, verifies the image format, and handles uploads in memory.
+The portfolio includes a precomputed trace of the actual HOG baseline, interactive model diagrams, aggregate LFW and synthetic benchmark data, and sample grids made from the drawn fixture. The export excludes the raw LFW portraits, local galleries, trained weights, credentials, and upload service.
 
-Track only aggregate latency and failure counts. If the live service is unavailable, keep the static learning material accessible. [Visitor journey](../plan/website-vision.md)
+## Local demonstration
+
+Run FastAPI on localhost and open `/match` for live uploads. The home page includes a link to the upload studio in this mode. The default matcher uses two credited demo portraits. A local environment can load a checkpoint, SQLite gallery, and full experiment report. [Local setup](../../README.md#run-the-studio)
+
+`POST /api/match` takes a single JPEG, PNG or WebP as an `application/octet-stream` body. The response includes up to three names, portrait URLs, and cosine scores. `GET /api/health` reports the gallery's readiness and size.
