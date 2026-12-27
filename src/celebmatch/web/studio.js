@@ -232,7 +232,7 @@ function renderBenchmark() {
   header.replaceChildren(cell("th", "Model"));
   body.replaceChildren();
   grids.replaceChildren();
-  const selectedColumns = metricView.columns;
+  const selectedColumns = [...metricView.columns, ["epoch", "Selected epoch", String]];
   for (const [, title] of selectedColumns) header.append(cell("th", title));
   for (const model of models) {
     const row = document.createElement("tr");
@@ -240,8 +240,8 @@ function renderBenchmark() {
     heading.scope = "row";
     row.append(heading);
     for (const [key, , format, direction] of selectedColumns) {
-      const value = model[view][key];
-      const column = cell("td", value === undefined ? "—" : format(value));
+      const value = key === "epoch" ? (model[view].epoch ?? model.epoch) : model[view][key];
+      const column = cell("td", value == null ? "—" : format(value));
       if (direction && value !== undefined) {
         const candidates = models.map((item) => item[view][key]);
         column.classList.toggle("best", value === Math[direction](...candidates));
@@ -298,6 +298,9 @@ async function loadBenchmark() {
       showStatus(byId("benchmark-context"),
         context + " " + partition + " set with " + first.queries + " queries across " + first.people + " people.");
       byId("method").hidden = false;
+      byId("checkpoint-method").textContent = report.task_checkpoints
+        ? "The development set selects the retrieval checkpoint by MRR, the reconstruction checkpoint by PSNR and the generation checkpoint by HOG MMD²."
+        : "The development set selects checkpoints by retrieval MRR for this run.";
       byId("run-meta").textContent = "Seed " + report.config.seed + ". " + report.config.epochs
         + " training epochs per learned model on " + report.hardware.toUpperCase()
         + ". Dataset " + report.dataset.slice(0, 12) + ".";

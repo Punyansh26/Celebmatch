@@ -25,7 +25,7 @@ python -m src.celebmatch.lab evaluate data/faces runs/portrait-study --split dev
 python -m src.celebmatch.lab evaluate data/faces runs/portrait-study --split test
 ```
 
-Train and evaluate in one command with `python -m src.celebmatch.lab benchmark data/faces runs/portrait-study --epochs 30`. Each run needs a new directory. `--max-people` and `--max-photos-per-person` create a smaller, seeded pilot when added to `prepare`. Training uses CUDA when available and runs on CPU otherwise.
+Train and evaluate in one command with `python -m src.celebmatch.lab benchmark data/faces runs/portrait-study --epochs 30`. Start each experiment in a new directory. To resume after an interruption, repeat the training command with its original settings and add `--resume`. `--max-people` and `--max-photos-per-person` create a smaller, seeded pilot when added to `prepare`. Training uses CUDA when available and runs on CPU otherwise.
 
 | Model | Representation used for retrieval | Generative output |
 |---|---|---|

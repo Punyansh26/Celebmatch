@@ -68,6 +68,8 @@ class LabTests(TestCase):
                 for kind in ("reconstruction", "generation"):
                     if kind in row:
                         self.assertTrue((run / row["model"] / row[kind]["grid"]).is_file())
+                        self.assertTrue((run / row["model"] / f"{kind}.pt").is_file())
+                        self.assertEqual(row[kind]["epoch"], 1)
             with self.assertRaisesRegex(ValueError, "portrait checkpoint"):
                 CheckpointEncoder(run / "metric" / "best.pt", None)
             with TestClient(create_app(report_path=run / "report.json")) as client:
@@ -111,3 +113,30 @@ class LabTests(TestCase):
         gallery = np.array([[.8, .6], [1., 0.], [.9, .4], [0., 0.]])
         self.assertEqual(score_ranks(queries, gallery, ["A", "B", "C"], ["A", "B", "B", "C"]),
                          [2, 0, 0])
+
+    def test_resume_restores_optimizer_rng_and_history(self):
+        from src.celebmatch.lab.data import prepare
+        from src.celebmatch.lab.synthetic import fixtures
+        from src.celebmatch.lab.training import Trainer, TrainingConfig, fit
+
+        uninterrupted_step = Trainer.step
+
+        def interrupted_step(trainer, images, labels, epoch):
+            if epoch == 2:
+                raise RuntimeError("Simulated interruption")
+            return uninterrupted_step(trainer, images, labels, epoch)
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, data = root / "source", root / "data"
+            fixtures(source, people=8, photos=4)
+            prepare(source, data, cropped=True, kind="synthetic")
+            cfg = TrainingConfig(epochs=2, width=4, dimension=8, threads=2, batch_size=8)
+            fit(data, root / "full", ["metric"], cfg)
+            with patch.object(Trainer, "step", interrupted_step):
+                with self.assertRaisesRegex(RuntimeError, "Simulated interruption"):
+                    fit(data, root / "resumed", ["metric"], cfg)
+            finished = fit(data, root / "resumed", ["metric"], cfg, resume=True)
+            self.assertTrue(finished["complete"])
+            self.assertEqual((root / "full/metric/history.json").read_text(),
+                             (root / "resumed/metric/history.json").read_text())

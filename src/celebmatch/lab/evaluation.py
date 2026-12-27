@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 import numpy as np
@@ -12,7 +13,7 @@ from torch.utils.data import DataLoader
 from ..vision import hog_features
 from .data import Faces
 from .faces import SIZE
-from .models import RECONSTRUCTORS, SAMPLERS, image_tensor, rgb_pixels
+from .models import image_tensor, rgb_pixels
 
 FEATURE_LIMIT = 128
 BOOTSTRAP_SAMPLES = 2000
@@ -105,10 +106,16 @@ def retrieval(queries: Faces, gallery: Faces, model, device: torch.device, batch
 
 
 def image_grid(images: np.ndarray, path: Path, columns: int = 8):
-    grid = Image.new("RGB", (SIZE * columns, SIZE * ((len(images) + columns - 1) // columns)))
+    gap = 2
+    rows = (len(images) + columns - 1) // columns
+    grid = Image.new("RGB", (SIZE * columns + gap * (columns - 1), SIZE * rows + gap * (rows - 1)),
+                     color=(27, 25, 42))
     for index, pixels in enumerate(images):
-        grid.paste(Image.fromarray(pixels), (SIZE * (index % columns), SIZE * (index // columns)))
-    grid.save(path)
+        grid.paste(Image.fromarray(pixels), ((SIZE + gap) * (index % columns), (SIZE + gap) * (index // columns)))
+    with TemporaryDirectory(dir=path.parent) as workspace:
+        pending = Path(workspace) / path.name
+        grid.save(pending)
+        pending.replace(path)
 
 
 def hog_matrix(images):
@@ -125,45 +132,48 @@ def polynomial_mmd(real: np.ndarray, generated: np.ndarray) -> float:
 
 
 @torch.inference_mode()
-def generative_metrics(model, test: Faces, train: Faces, output: Path, device: torch.device,
-                       batch_size: int, seed: int) -> dict:
-    name = model.spec.name
-    result = {}
-    rng = np.random.default_rng(seed)
-    if name in RECONSTRUCTORS:
-        absolute_error = squared_error = 0.
-        grid = []
-        for pixels, _, _ in DataLoader(test, batch_size=batch_size):
-            actual = image_tensor(pixels, device)
-            reconstructed = model.reconstruct(actual)
-            difference = (reconstructed - actual) / 2
-            absolute_error += difference.abs().sum().item()
-            squared_error += difference.square().sum().item()
-            if len(grid) < 8:
-                grid.extend(zip(pixels.numpy()[:8], rgb_pixels(reconstructed)[:8], strict=True))
+def reconstruction_metrics(model, faces: Faces, device: torch.device, batch_size: int,
+                           grid_path: Path | None = None) -> dict:
+    absolute_error = squared_error = 0.
+    grid = []
+    for pixels, _, _ in DataLoader(faces, batch_size=batch_size):
+        actual = image_tensor(pixels, device)
+        reconstructed = model.reconstruct(actual)
+        difference = (reconstructed - actual) / 2
+        absolute_error += difference.abs().sum().item()
+        squared_error += difference.square().sum().item()
+        if grid_path is not None and len(grid) < 8:
+            grid.extend(zip(pixels.numpy()[:8], rgb_pixels(reconstructed)[:8], strict=True))
+    count = len(faces) * SIZE * SIZE * 3
+    metrics = {"mae": absolute_error / count, "psnr_db": float(-10 * np.log10(max(squared_error / count, 1e-12))),
+               "photos": len(faces)}
+    if grid_path is not None:
         inputs, outputs = zip(*grid[:8], strict=True)
-        image_grid(np.array(inputs + outputs), output / "reconstructions.png", len(inputs))
-        count = len(test) * SIZE * SIZE * 3
-        mse = squared_error / count
-        result["reconstruction"] = {
-            "mae": absolute_error / count, "psnr_db": float(-10 * np.log10(max(mse, 1e-12))),
-            "photos": len(test), "grid": "reconstructions.png",
-        }
-    if name in SAMPLERS:
-        n = min(len(test), FEATURE_LIMIT)
-        latent = torch.randn(max(n, 32), model.spec.dimension, generator=torch.Generator().manual_seed(seed))
-        generated = np.concatenate([
-            rgb_pixels(model.generator(part.to(device))) for part in latent.split(batch_size)
-        ])
-        image_grid(generated[:32], output / "samples.png")
-        real_hog = hog_matrix(np.array([test[int(i)][0] for i in rng.choice(len(test), n, replace=False)]))
-        train_hog = hog_matrix(np.array([
-            train[int(i)][0] for i in rng.choice(len(train), min(len(train), FEATURE_LIMIT), replace=False)
-        ]))
-        generated_hog = hog_matrix(generated[:n])
-        result["generation"] = {
-            "hog_mmd_squared": polynomial_mmd(real_hog, generated_hog),
-            "mean_nearest_train_hog_cosine": float((generated_hog @ train_hog.T).max(axis=1).mean()),
-            "sample_count": n, "train_comparison_photos": len(train_hog), "grid": "samples.png",
-        }
-    return result
+        image_grid(np.array(inputs + outputs), grid_path, len(inputs))
+        metrics["grid"] = grid_path.name
+    return metrics
+
+
+def sampled_features(faces: Faces, seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    indices = rng.choice(len(faces), min(len(faces), FEATURE_LIMIT), replace=False)
+    return hog_matrix(np.array([faces[int(index)][0] for index in indices]))
+
+
+@torch.inference_mode()
+def generation_metrics(model, real_hog: np.ndarray, device: torch.device, batch_size: int,
+                       seed: int, *, train_hog: np.ndarray | None = None, grid_path: Path | None = None) -> dict:
+    n = len(real_hog)
+    latent = torch.randn(max(n, 32), model.spec.dimension, generator=torch.Generator().manual_seed(seed))
+    generated = np.concatenate([
+        rgb_pixels(model.generator(part.to(device))) for part in latent.split(batch_size)
+    ])
+    generated_hog = hog_matrix(generated[:n])
+    metrics = {"hog_mmd_squared": polynomial_mmd(real_hog, generated_hog), "sample_count": n}
+    if train_hog is not None:
+        scores = (generated_hog @ train_hog.T).max(axis=1)
+        metrics.update(mean_nearest_train_hog_cosine=float(scores.mean()), train_comparison_photos=len(train_hog))
+    if grid_path is not None:
+        image_grid(generated[:32], grid_path)
+        metrics["grid"] = grid_path.name
+    return metrics

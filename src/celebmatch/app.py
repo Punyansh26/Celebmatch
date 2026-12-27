@@ -16,10 +16,10 @@ from .vision import MAX_BYTES, PhotoError, Vision
 METRICS = {
     "retrieval": ("recall_at_1", "recall_at_3", "mrr", "coverage", "recall_at_1_ci95",
                   "recall_at_1_delta_vs_hog", "recall_at_1_delta_vs_hog_ci95", "people", "queries", "gallery_photos"),
-    "reconstruction": ("mae", "psnr_db", "photos"),
-    "generation": ("hog_mmd_squared", "mean_nearest_train_hog_cosine", "sample_count", "train_comparison_photos"),
+    "reconstruction": ("mae", "psnr_db", "photos", "epoch"),
+    "generation": ("hog_mmd_squared", "mean_nearest_train_hog_cosine", "sample_count", "train_comparison_photos", "epoch"),
 }
-GRIDS = {"reconstruction": "reconstructions.png", "generation": "samples.png"}
+GRIDS = {"reconstruction": "reconstructions", "generation": "samples"}
 REPORT_FIELDS = ("version", "split", "dataset", "dataset_kind", "preprocessing", "dataset_people",
                  "skipped_photos", "config", "hardware")
 
@@ -32,6 +32,7 @@ def open_benchmark(path: Path | None) -> tuple[dict | None, dict[tuple[str, str]
     if raw.get("version") != 1 or raw.get("split") not in {"dev", "test"}:
         raise ValueError("The studio requires a CelebMatch evaluation report.")
     report = {field: raw[field] for field in REPORT_FIELDS}
+    report["task_checkpoints"] = raw.get("task_checkpoints", False)
     report["models"] = []
     grids = {}
     for model in raw["models"]:
@@ -44,9 +45,11 @@ def open_benchmark(path: Path | None) -> tuple[dict | None, dict[tuple[str, str]
                 continue
             metrics = model[kind]
             row[kind] = {key: metrics[key] for key in keys if key in metrics}
-            if path is not None and kind in GRIDS and metrics.get("grid") == GRIDS[kind]:
-                grid = source.parent / name / GRIDS[kind]
-                if grid.is_file():
+            if path is not None and kind in GRIDS:
+                suffix = "-dev" if report["split"] == "dev" else ""
+                filename = f"{GRIDS[kind]}{suffix}.png"
+                grid = source.parent / name / filename
+                if metrics.get("grid") == filename and grid.is_file():
                     grids[name, kind] = grid
                     row[kind]["image"] = f"/api/benchmark/{name}/{kind}"
         report["models"].append(row)

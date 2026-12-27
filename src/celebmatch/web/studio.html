@@ -95,7 +95,7 @@
             <button type="button" data-view="generation" aria-pressed="false">Generation</button>
           </div>
         </div>
-        <div class="metric-table" id="metric-table" hidden>
+        <div class="metric-table" id="metric-table" role="region" aria-label="Model results" tabindex="0" hidden>
           <table aria-describedby="metric-explanation">
             <caption class="sr-only">Model results for the selected metric group</caption>
             <thead><tr id="metric-head"></tr></thead>
@@ -106,7 +106,8 @@
         <div id="grids" class="benchmark-grids" hidden></div>
         <details class="method" id="method" hidden>
           <summary>Evaluation protocol</summary>
-          <p>Training, development and test use separate people. The development set selects each checkpoint by mean reciprocal rank. Evaluation gives each person the same gallery size and averages retrieval metrics across people.</p>
+          <p>Training, development and test use separate people. Evaluation gives each person the same gallery size and averages retrieval metrics across people.</p>
+          <p id="checkpoint-method"></p>
           <p>Retrieval checks whether a different photo of the same person ranks highly. Human-rated resemblance between different people requires a separate study.</p>
           <p id="run-meta"></p>
         </details>

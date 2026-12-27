@@ -32,7 +32,7 @@ The builder hashes prepared face pixels and compares perceptual hashes within ea
 ## Protocol
 
 1. Fix the dataset, cropper, duplicate threshold, and gallery photos before running experiments. People are disjoint across the training, development and test splits. Eligible held-out people need at least one query in addition to the fixed number of gallery photos. The rest go into training.
-2. Train separately with identical data and a recorded seed. Select the checkpoint for each model by development mean reciprocal rank, then recall at one, then earliest epoch. Review `history.json` to diagnose instability. Use `evaluate --split dev` during model development.
+2. Train separately with identical data and a recorded seed. Select the retrieval checkpoint by development mean reciprocal rank, then recall at one, then earliest epoch. Select separate reconstruction and generation checkpoints by development PSNR and HOG MMD², respectively. Review `history.json` to diagnose instability. Use `evaluate --split dev` during model development.
 3. Freeze the design before opening the test results. Rerun at multiple training seeds with the same manifest for a production decision. Identify each run by the manifest fingerprint, cropper, model, seed and hardware.
 4. Serve the selected representation with a separate gallery of permissioned portraits. Index and query with the same checkpoint and cropper. Evaluate actual visual resemblance with a blinded, participant-disjoint panel. [Human evaluation plan](../experiments/10-human-evaluation.md)
 
@@ -41,7 +41,7 @@ The builder hashes prepared face pixels and compares perceptual hashes within ea
 | Task | Measurement |
 |---|---|
 | Retrieval | Mean per-person recall at one and three, mean reciprocal rank, embedding coverage, and per-person bootstrap intervals for recall and the paired difference from HOG. Ranking retains the best photo per person. |
-| Reconstruction | Pixel MAE and PSNR on held-out images with a common RGB scale. Input and reconstruction pairs use the same checkpoints as retrieval. |
+| Reconstruction | Pixel MAE and PSNR on held-out images with a common RGB scale. Input and reconstruction pairs use checkpoints selected on development PSNR. |
 | Generation | Unbiased polynomial MMD squared between unit-normalized HOG descriptors of prior samples and held-out crops, plus mean nearest training HOG cosine. Fixed-seed sample grids support visual inspection. HOG measures gradients and has limited sensitivity to high-level realism or fine-grained memorization. |
 
 The retrieval report includes per-query ranks and encoding time per photo. The timer starts after loading prepared crops and includes image conversion, model inference, and moving features back to CPU. It excludes detection, gallery search, upload and browser time. The benchmark conditions on images admitted by preprocessing. The manifest logs skipped inputs separately.

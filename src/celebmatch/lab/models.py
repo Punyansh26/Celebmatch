@@ -148,7 +148,3 @@ def gradient_penalty(model: FaceModel, real: torch.Tensor, generated: torch.Tens
     scores = model.judge(mixed)
     gradients, = torch.autograd.grad(scores.sum(), mixed, create_graph=True)
     return ((gradients.flatten(1).norm(dim=1) - 1) ** 2).mean()
-
-
-def trainable(module: nn.Module, enabled: bool):
-    module.requires_grad_(enabled)

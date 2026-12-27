@@ -24,6 +24,7 @@ def add_train_options(parser):
     parser.add_argument("--critic-steps", type=int, default=3)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
+    parser.add_argument("--resume", action="store_true", help="Resume an interrupted run with the same settings.")
 
 
 def main():
@@ -75,7 +76,7 @@ def main():
             evaluate(args.dataset, args.run, args.split, args.device)
         else:
             cfg = TrainingConfig(**{name: getattr(args, name) for name in TrainingConfig.__dataclass_fields__})
-            fit(args.dataset, args.run, args.models, cfg)
+            fit(args.dataset, args.run, args.models, cfg, resume=args.resume)
             if args.command == "benchmark":
                 evaluate(args.dataset, args.run)
     except (OSError, ValueError, RuntimeError) as exc:
