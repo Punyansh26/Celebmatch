@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f8f4">
+  <meta name="description" content="Compare a portrait with the CelebMatch gallery and explore the model benchmark.">
+  <title>CelebMatch | Portrait matching studio</title>
+  <link rel="icon" href="/static/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/static/studio.css">
+  <script src="/static/studio.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="wordmark" href="/" aria-label="CelebMatch home"><span class="wordmark-icon" aria-hidden="true"></span>CelebMatch</a>
+      <nav aria-label="Main navigation">
+        <a href="#matcher">Matcher</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="/lessons/">Lessons</a>
+      </nav>
+      <span class="engine"><span class="signal" aria-hidden="true"></span><span id="engine">Local matcher</span></span>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero" id="matcher" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Find your<br>look-alike<span>.</span></h1>
+        <p class="hero-description">Compare a photo with the reference gallery to see which portraits have the strongest visual resemblance.</p>
+        <div class="upload" id="drop-zone">
+          <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden>
+          <button class="action primary" id="choose" type="button"><span class="plus" aria-hidden="true">+</span> Choose photo</button>
+          <button class="action secondary" id="example" type="button">Try an example<span aria-hidden="true">↗</span></button>
+        </div>
+        <p class="file-hint">One face per photo. JPEG, PNG or WebP. Up to 8 MB.</p>
+        <p class="notice" id="input-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <figure class="contact-sheet" aria-label="Eileen Collins and Grace Hopper, the two demonstration portraits">
+        <div class="contact-portraits">
+          <div class="contact-tile">
+            <div class="contact-photo">
+              <img src="/demo/collins" alt="Eileen Collins in an orange spacesuit" width="325" height="410">
+              <span class="scan-corners" aria-hidden="true"></span>
+            </div>
+            <span class="contact-name">Eileen Collins</span>
+          </div>
+          <div class="contact-tile">
+            <div class="contact-photo">
+              <img src="/demo/hopper" alt="Grace Hopper in uniform" width="352" height="440">
+              <span class="scan-corners" aria-hidden="true"></span>
+            </div>
+            <span class="contact-name">Grace Hopper</span>
+          </div>
+        </div>
+        <figcaption><span>Example gallery</span><span>NASA / U.S. Navy</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="match-workspace" id="workspace" aria-labelledby="workspace-title" hidden>
+      <div class="wrap">
+        <div class="workspace-header">
+          <h2 id="workspace-title">Your comparison</h2>
+          <button id="reset" class="action secondary" type="button">Clear photo</button>
+        </div>
+        <div class="workspace-grid">
+          <figure class="query">
+            <img id="query-photo" alt="Your query photo">
+            <figcaption id="query-name">Query photo</figcaption>
+          </figure>
+          <div class="match-output">
+            <div class="match-toolbar">
+              <p id="match-status" role="status" aria-live="polite">Ready to compare</p>
+              <button id="match" class="action primary" type="button">Find matches</button>
+            </div>
+            <ol id="matches" class="matches"></ol>
+            <p id="score-note" class="score-note" hidden>Cosine scores run from −1 to 1. A higher score means the model found the photos more visually similar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="benchmark" id="benchmark" aria-labelledby="benchmark-title">
+      <div class="wrap">
+        <div class="benchmark-header">
+          <div>
+            <h2 id="benchmark-title">Model benchmark</h2>
+            <p id="benchmark-context" role="status">Loading the evaluation report…</p>
+          </div>
+          <div class="segments" role="group" aria-label="Benchmark metrics">
+            <button type="button" data-view="retrieval" aria-pressed="true">Retrieval</button>
+            <button type="button" data-view="reconstruction" aria-pressed="false">Reconstruction</button>
+            <button type="button" data-view="generation" aria-pressed="false">Generation</button>
+          </div>
+        </div>
+        <div class="metric-table" id="metric-table" hidden>
+          <table aria-describedby="metric-explanation">
+            <caption class="sr-only">Model results for the selected metric group</caption>
+            <thead><tr id="metric-head"></tr></thead>
+            <tbody id="metric-body"></tbody>
+          </table>
+        </div>
+        <p class="metric-explanation" id="metric-explanation"></p>
+        <div id="grids" class="benchmark-grids" hidden></div>
+        <details class="method" id="method" hidden>
+          <summary>Evaluation protocol</summary>
+          <p>Training, development and test use separate people. The development set selects each checkpoint by mean reciprocal rank. Evaluation gives each person the same gallery size and averages retrieval metrics across people.</p>
+          <p>Retrieval checks whether a different photo of the same person ranks highly. Human-rated resemblance between different people requires a separate study.</p>
+          <p id="run-meta"></p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span class="wordmark"><span class="wordmark-icon" aria-hidden="true"></span>CelebMatch</span>
+    <p>Photos are processed locally and kept in memory for the comparison.</p>
+    <a href="/lessons/">Explore the vision lessons <span aria-hidden="true">↗</span></a>
+  </footer>
+
+  <template id="match-template">
+    <li class="match-card">
+      <img width="256" height="256" alt="">
+      <div class="match-caption">
+        <span class="match-name"></span>
+        <span class="match-score"></span>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

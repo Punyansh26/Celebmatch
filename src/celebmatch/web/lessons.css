@@ -16,7 +16,7 @@
   font-weight: 620;
 }
 .hero-context span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.hero h1 { max-width: 10ch; text-wrap: balance; }
+.hero h1 { font-size: clamp(2.55rem, 5.2vw, 4.8rem); text-wrap: balance; }
 .hero .lead { margin-top: clamp(16px, 2.4vw, 26px); }
 .hero .primary { margin-top: clamp(18px, 2.7vw, 30px); }
 
@@ -162,6 +162,7 @@
   padding-block: clamp(44px, 8vw, 116px);
   border-bottom: 1px solid var(--line);
 }
+.chapter-training { row-gap: clamp(14px, 2.2vw, 32px); }
 .chapter-number {
   display: flex;
   align-items: center;
@@ -173,7 +174,7 @@
   font-variant-numeric: tabular-nums;
 }
 .chapter-number span { padding-inline-start: 10px; border-inline-start: 1px solid var(--line); color: var(--muted); font-weight: 540; }
-.chapter h2 { max-width: 15ch; }
+.chapter h2 { max-width: 17ch; text-wrap: balance; }
 .chapter-copy > p:not(.chapter-number), .apply-lesson p, .evaluation p {
   max-width: 56ch;
   margin-top: 16px;
@@ -208,9 +209,9 @@
 .choice input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
 .choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-.matrices { display: flex; align-items: center; gap: clamp(6px, 2.2vw, 27px); margin: 18px 0 21px; }
+.matrices { display: flex; justify-content: center; align-items: center; gap: clamp(6px, 2.6vw, 38px); margin: 18px 0 21px; }
 .matrix {
-  width: min(43%, 168px);
+  width: min(43%, 204px);
   flex: 0 0 auto;
   table-layout: fixed;
   border-collapse: separate;
@@ -257,7 +258,7 @@
 .parameter-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 9px; color: var(--muted); }
 .parameter-total strong { color: var(--ink); font-size: clamp(1.6rem, 4vw, 2.65rem); font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
 
-.epoch-controls label { display: block; font-size: .94rem; font-weight: 630; }
+.epoch-controls label { display: block; margin-bottom: 8px; font-size: .94rem; font-weight: 630; }
 .epoch-controls input { display: block; width: 100%; min-height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .validation-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 7px 0 0; }
 .validation-metrics div { border-top: 1px solid var(--line); padding-top: 10px; }
@@ -268,6 +269,14 @@
   font-size: clamp(1.45rem, 3.5vw, 2.6rem);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.04em;
+}
+.metric-chart {
+  display: block;
+  width: 100%;
+  height: clamp(36px, 7vw, 72px);
+  margin-top: 7px;
+  border-radius: 4px;
+  background: #ebf3ec;
 }
 .data-details { margin-top: 6px; }
 .data-details summary { width: fit-content; min-height: 44px; padding-block: 12px; color: var(--accent); font-size: .9rem; font-weight: 630; cursor: pointer; }

@@ -64,9 +64,11 @@ class HogEncoder:
     def __init__(self):
         self.detector = feature.Cascade(data.lbp_frontal_face_cascade_filename())
 
-    def encode(self, image: Image.Image) -> tuple[np.ndarray, Image.Image]:
+    def detect(self, image: Image.Image) -> tuple[int, int, int, int]:
         gray = image.convert("L")
         extent = min(gray.size)
+        if extent < 40:
+            raise PhotoError("Choose a photo at least 40 pixels wide and tall.")
         detected = self.detector.detect_multi_scale(
             img=np.asarray(gray),
             scale_factor=1.2,
@@ -76,10 +78,17 @@ class HogEncoder:
             min_neighbor_number=8,
         )
         face = require_one_face(detected)
-        x, y, width, height = face["c"], face["r"], face["width"], face["height"]
-        aligned = gray.crop((x, y, x + width, y + height)).resize((96, 96), Image.Resampling.LANCZOS)
-        vector = feature.hog(np.asarray(aligned), pixels_per_cell=(12, 12), cells_per_block=(2, 2))
-        return vector, portrait_crop(image, (x, y, width, height))
+        return tuple(int(face[key]) for key in ("c", "r", "width", "height"))
+
+    def encode(self, image: Image.Image) -> tuple[np.ndarray, Image.Image]:
+        x, y, width, height = box = self.detect(image)
+        face = image.crop((x, y, x + width, y + height))
+        return hog_features(face), portrait_crop(image, box)
+
+
+def hog_features(face: Image.Image) -> np.ndarray:
+    gray = face.convert("L").resize((96, 96), Image.Resampling.LANCZOS)
+    return feature.hog(np.asarray(gray), pixels_per_cell=(12, 12), cells_per_block=(2, 2))
 
 
 class SFaceEncoder:
@@ -110,8 +119,15 @@ class Vision:
 
     @classmethod
     def from_environment(cls):
+        checkpoint = os.environ.get("CELEBMATCH_CHECKPOINT")
         detector = os.environ.get("CELEBMATCH_YUNET")
         recognizer = os.environ.get("CELEBMATCH_SFACE")
+        if checkpoint:
+            if recognizer:
+                raise ValueError("Choose one of CELEBMATCH_CHECKPOINT and CELEBMATCH_SFACE.")
+            from .lab.inference import CheckpointEncoder
+
+            return cls(CheckpointEncoder(Path(checkpoint), Path(detector) if detector else None))
         if bool(detector) != bool(recognizer):
             raise ValueError("Set both CELEBMATCH_YUNET and CELEBMATCH_SFACE to use ONNX models.")
         return cls(SFaceEncoder(Path(detector), Path(recognizer)) if detector else HogEncoder())

@@ -67,6 +67,47 @@ const validationAccuracy = document.querySelector("#validation-accuracy");
 const validationLoss = document.querySelector("#validation-loss");
 const epochNote = document.querySelector("#epoch-note");
 const records = document.querySelector("#validation-data tbody").rows;
+const charts = [...document.querySelectorAll(".metric-chart")].map((canvas, index) => {
+  const values = [...records].map((row) => parseFloat(row.cells[index + 1].textContent));
+  const low = Math.min(...values);
+  const range = Math.max(...values) - low;
+  const padding = 10;
+  const points = values.map((value, position) => [
+    padding + position * (canvas.width - 2 * padding) / (values.length - 1),
+    canvas.height - padding - (value - low) * (canvas.height - 2 * padding) / range,
+  ]);
+  return { canvas, context: canvas.getContext("2d"), points };
+});
+
+function drawValidationCharts(epochIndex) {
+  for (const { canvas, context, points } of charts) {
+    if (!context) continue;
+    const [x, y] = points[epochIndex];
+    context.clearRect(0, 0, canvas.width, canvas.height);
+
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.lineTo(x, canvas.height);
+    context.strokeStyle = "#a7bdae";
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.beginPath();
+    context.moveTo(...points[0]);
+    for (const point of points.slice(1)) context.lineTo(...point);
+    context.strokeStyle = "#236448";
+    context.lineWidth = 4;
+    context.stroke();
+
+    context.beginPath();
+    context.arc(x, y, 7, 0, 2 * Math.PI);
+    context.fillStyle = "#236448";
+    context.fill();
+    canvas.hidden = false;
+  }
+}
+
+drawValidationCharts(Number(epoch.value) - 1);
 
 epoch.addEventListener("input", () => {
   const value = Number(epoch.value);
@@ -75,6 +116,7 @@ epoch.addEventListener("input", () => {
   epoch.setAttribute("aria-valuetext", `Epoch ${value} of 15`);
   validationAccuracy.textContent = accuracy.textContent;
   validationLoss.textContent = loss.textContent;
+  drawValidationCharts(value - 1);
   if (value === 11) {
     epochNote.textContent = "Restored checkpoint with the lowest validation loss.";
   } else if (value === 15) {

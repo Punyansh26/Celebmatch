@@ -153,9 +153,21 @@
           <label for="epoch">Epoch <strong id="epoch-number">11</strong> of 15</label>
           <input id="epoch" type="range" min="1" max="15" value="11" aria-valuetext="Epoch 11 of 15">
         </div>
-        <dl class="validation-metrics" aria-live="polite">
-          <div><dt>Validation accuracy</dt><dd id="validation-accuracy">63.60%</dd></div>
-          <div><dt>Validation loss</dt><dd id="validation-loss">2.3298</dd></div>
+        <dl class="validation-metrics">
+          <div>
+            <dt>Validation accuracy</dt>
+            <dd>
+              <span id="validation-accuracy" aria-live="polite">63.60%</span>
+              <canvas class="metric-chart" width="440" height="116" aria-hidden="true" hidden></canvas>
+            </dd>
+          </div>
+          <div>
+            <dt>Validation loss</dt>
+            <dd>
+              <span id="validation-loss" aria-live="polite">2.3298</span>
+              <canvas class="metric-chart" width="440" height="116" aria-hidden="true" hidden></canvas>
+            </dd>
+          </div>
         </dl>
         <p class="panel-note" id="epoch-note">Restored checkpoint with the lowest validation loss.</p>
         <details class="data-details">
@@ -183,7 +195,7 @@
         </details>
       </div>
       <details class="training-figure data-details">
-        <summary>View both training curves</summary>
+        <summary>View the original training curves</summary>
         <p class="panel-note">The notebook measured classification across 333 labels. The ranking exercise uses a separate synthetic gallery.</p>
         <img src="figures/baseline.svg" width="960" height="420" loading="lazy" alt="Training curves from the original notebook. Validation loss reaches its minimum at epoch 11 as validation accuracy continues to rise.">
       </details>

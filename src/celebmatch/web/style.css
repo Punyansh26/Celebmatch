@@ -159,7 +159,7 @@ h2 { font-size: clamp(2rem, 4vw, 3.75rem); }
   align-items: start;
 }
 .intro { min-width: 0; }
-.intro h1 { font-size: clamp(2.55rem, 5.4vw, 5rem); }
+.intro h1 { font-size: clamp(2.55rem, 4.2vw, 3.8rem); text-wrap: balance; }
 .intro .lead { margin-top: 14px; }
 .upload-area {
   display: grid;

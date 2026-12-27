@@ -28,9 +28,16 @@ class MatchTests(TestCase):
     def test_demo_match_and_portraits(self):
         with TestClient(create_app()) as client:
             self.assertEqual(client.get("/api/health").json(), {"ready": True, "people": 2, "demo": True})
-            self.assertIn("Pixels and filters", client.get("/").text)
+            self.assertIn("Find your", client.get("/").text)
+            self.assertIn("Pixels and filters", client.get("/lessons/").text)
+            self.assertEqual(client.get("/lessons/static/lessons.js").status_code, 200)
             self.assertIn("Choose photo", client.get("/match").text)
             self.assertEqual(client.get("/figures/baseline.svg").status_code, 200)
+            self.assertEqual(client.get("/api/studio").json()["model"], "HOG")
+            report = client.get("/api/benchmark").json()["report"]
+            self.assertEqual(report["dataset_kind"], "synthetic")
+            self.assertEqual(len(report["models"]), 7)
+            self.assertNotIn("ranks", report["models"][0]["retrieval"])
             photo = client.get("/demo/collins").content
             response = upload(client, photo)
             self.assertEqual(response.status_code, 200)

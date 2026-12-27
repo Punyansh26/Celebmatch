@@ -1,3 +1,4 @@
+import json
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -12,13 +13,53 @@ from .gallery import DEMO_PATH, Gallery
 from .showcase import BASELINE, WEB
 from .vision import MAX_BYTES, PhotoError, Vision
 
+METRICS = {
+    "retrieval": ("recall_at_1", "recall_at_3", "mrr", "coverage", "recall_at_1_ci95",
+                  "recall_at_1_delta_vs_hog", "recall_at_1_delta_vs_hog_ci95", "people", "queries", "gallery_photos"),
+    "reconstruction": ("mae", "psnr_db", "photos"),
+    "generation": ("hog_mmd_squared", "mean_nearest_train_hog_cosine", "sample_count", "train_comparison_photos"),
+}
+GRIDS = {"reconstruction": "reconstructions.png", "generation": "samples.png"}
+REPORT_FIELDS = ("version", "split", "dataset", "dataset_kind", "preprocessing", "dataset_people",
+                 "skipped_photos", "config", "hardware")
 
-def create_app(index_path: Path | None = None) -> FastAPI:
+
+def open_benchmark(path: Path | None) -> tuple[dict | None, dict[tuple[str, str], Path]]:
+    source = path or WEB / "verification.json"
+    if not source.is_file() and path is None:
+        return None, {}
+    raw = json.loads(source.read_text())
+    if raw.get("version") != 1 or raw.get("split") not in {"dev", "test"}:
+        raise ValueError("The studio requires a CelebMatch evaluation report.")
+    report = {field: raw[field] for field in REPORT_FIELDS}
+    report["models"] = []
+    grids = {}
+    for model in raw["models"]:
+        name = model["model"]
+        if name not in {"hog", "metric", "ae", "vae", "aae", "dcgan", "wgan-gp"}:
+            raise ValueError(f"Unknown model in the benchmark report: {name}")
+        row = {"model": name, "epoch": model["epoch"]}
+        for kind, keys in METRICS.items():
+            if kind not in model:
+                continue
+            metrics = model[kind]
+            row[kind] = {key: metrics[key] for key in keys if key in metrics}
+            if path is not None and kind in GRIDS and metrics.get("grid") == GRIDS[kind]:
+                grid = source.parent / name / GRIDS[kind]
+                if grid.is_file():
+                    grids[name, kind] = grid
+                    row[kind]["image"] = f"/api/benchmark/{name}/{kind}"
+        report["models"].append(row)
+    return report, grids
+
+
+def create_app(index_path: Path | None = None, report_path: Path | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         vision = Vision.from_environment()
         app.state.vision = vision
         app.state.gallery = Gallery.from_index(index_path, vision) if index_path else Gallery.example(vision)
+        app.state.report, app.state.grids = open_benchmark(report_path)
         yield
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -26,14 +67,18 @@ def create_app(index_path: Path | None = None) -> FastAPI:
     app.mount("/static", StaticFiles(directory=WEB), name="static")
 
     @app.get("/")
-    def home():
-        return FileResponse(WEB / "index.html")
-
     @app.get("/match")
     def photo_lab():
-        return FileResponse(WEB / "match.html")
+        return FileResponse(WEB / "studio.html")
+
+    @app.get("/lessons/")
+    def lessons():
+        return FileResponse(WEB / "index.html")
+
+    app.mount("/lessons/static", StaticFiles(directory=WEB), name="lesson_assets")
 
     @app.get("/figures/baseline.svg")
+    @app.get("/lessons/figures/baseline.svg")
     def training_chart():
         return FileResponse(BASELINE, media_type="image/svg+xml")
 
@@ -42,7 +87,26 @@ def create_app(index_path: Path | None = None) -> FastAPI:
         gallery = request.app.state.gallery
         return {"ready": True, "people": gallery.people, "demo": gallery.demo}
 
+    @app.get("/api/studio")
+    def studio_status(request: Request):
+        gallery = request.app.state.gallery
+        encoder = request.app.state.vision.encoder
+        label = getattr(encoder, "label", "HOG" if encoder.signature.startswith("lbp-") else "SFace")
+        return {"people": gallery.people, "photos": len(gallery.references), "demo": gallery.demo, "model": label}
+
+    @app.get("/api/benchmark")
+    def benchmark(request: Request):
+        return {"report": request.app.state.report}
+
+    @app.get("/api/benchmark/{model}/{kind}")
+    def benchmark_sample(model: str, kind: str, request: Request):
+        image = request.app.state.grids.get((model, kind))
+        if image is None:
+            raise HTTPException(404)
+        return FileResponse(image, media_type="image/png", headers={"Cache-Control": "no-store"})
+
     @app.get("/demo/{portrait}")
+    @app.get("/lessons/demo/{portrait}")
     def demo_portrait(portrait: str):
         portrait = portrait.removesuffix(".jpg")
         if portrait not in {"collins", "hopper"}:
@@ -79,4 +143,6 @@ def create_app(index_path: Path | None = None) -> FastAPI:
 
 
 configured_index = os.environ.get("CELEBMATCH_INDEX")
-app = create_app(Path(configured_index) if configured_index else None)
+configured_report = os.environ.get("CELEBMATCH_REPORT")
+app = create_app(Path(configured_index) if configured_index else None,
+                 Path(configured_report) if configured_report else None)

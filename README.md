@@ -1,20 +1,8 @@
 # CelebMatch
 
-CelebMatch is an interactive computer vision case study. Follow a photo from pixels to a ranked gallery, try a convolution filter, compare CNN parameter counts, and explore why the original training run restored epoch 11. The site uses the notebook’s saved training metrics and labels synthetic exercises separately.
+CelebMatch is a local portrait-matching application and a reproducible comparison of face representations. The browser compares a query against a reference gallery and returns its top three distinct visual matches. The training pipeline builds each learned model from scratch in PyTorch.
 
-## Build the portfolio site
-
-```bash
-conda activate AIML
-python -m src.celebmatch.showcase
-python -m http.server 8000 --bind 127.0.0.1 --directory dist
-```
-
-Preview the exported site at [localhost:8000](http://127.0.0.1:8000). Publish the contents of `dist/` as a static site to get a link for a résumé or portfolio. The export works under a project subpath and needs only a browser after hosting. Visitors can use every lesson without an account, dataset, or photo upload. [Showcase deployment plan](docs/deployment/interactive-showcase.md)
-
-## Run locally
-
-From the repository root, use the existing `AIML` Conda environment.
+## Run the studio
 
 ```bash
 conda activate AIML
@@ -22,59 +10,56 @@ python -m pip install -r requirements.txt
 python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open the [lessons](http://127.0.0.1:8000) or go to the [photo lab](http://127.0.0.1:8000/match). Choose or drop a photo with one visible face, or select **Try an example**. The demo compares against two bundled portraits and uses a simple gradient-based descriptor. The example photo also appears in the demo gallery, so it serves as a check that the matching flow works.
+Open [CelebMatch](http://127.0.0.1:8000). The app starts with two credited demo portraits and a CPU HOG matcher. Upload a single-face JPEG, PNG or WebP up to 8 MB, or try the example. The sample query is also in the demo gallery, so its first result is a workflow check. Uploads are processed in memory. Cosine scores measure feature-vector proximity and have no probability calibration.
 
-Photo results can change with the angle, expression, lighting, or hairstyle. The app accepts single-frame JPEG, PNG, and WebP files up to 8 MB and 24 million decoded pixels. Matching runs in the local Python process and the app does not write uploads to disk. The browser keeps the current photo preview until you clear it, change it, or leave the page.
+The benchmark on the home page contains measured results from the offline synthetic verification run. Point the app at a local experiment with `CELEBMATCH_REPORT=runs/my-run/report.json` before starting it. A report can show retrieval metrics, reconstructed portraits, and generated sample grids.
 
-## Use your own reference gallery
+## Compare models
 
-Place photos you have permission to use in `data/references/`, with one directory per person. The directory name becomes the display name. Use several clear photos per person where possible.
-
-```text
-data/references/
-  Person A/
-    portrait-01.jpg
-    portrait-02.jpg
-  Person B/
-    portrait-01.png
-```
+Use the existing `AIML` Conda environment. If PyTorch is absent, install the ML dependencies with `python -m pip install -r requirements-ml.txt`. Local training requires one directory per person. CelebA's separate identity annotation file is also supported. Dataset sources, permissions and experiment details are documented in the [benchmark guide](docs/architecture/portrait-benchmark.md).
 
 ```bash
-python -m src.celebmatch.index data/references data/gallery.sqlite --photos-per-person 8
-CELEBMATCH_INDEX=data/gallery.sqlite python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000
+python -m src.celebmatch.lab prepare data/portraits data/faces --gallery-size 2
+python -m src.celebmatch.lab train data/faces runs/portrait-study --epochs 30 --device auto
+python -m src.celebmatch.lab evaluate data/faces runs/portrait-study --split dev
+python -m src.celebmatch.lab evaluate data/faces runs/portrait-study --split test
 ```
 
-The builder walks filenames in order and indexes up to the requested number of usable photos per person. It reports unreadable photos and photos without exactly one detected face. It stores a face vector and a cropped preview per reference. Restart the app after rebuilding the index.
+Train and evaluate in one command with `python -m src.celebmatch.lab benchmark data/faces runs/portrait-study --epochs 30`. Each run needs a new directory. `--max-people` and `--max-photos-per-person` create a smaller, seeded pilot when added to `prepare`. Training uses CUDA when available and runs on CPU otherwise.
 
-By default, the app uses an LBP face detector and HOG descriptors. For landmark alignment and learned face embeddings, provide local copies of compatible OpenCV YuNet and SFace ONNX weights. Set both variables before building the index, and use the same weights when starting the app.
+| Model | Representation used for retrieval | Generative output |
+|---|---|---|
+| HOG | Local gradient histograms | — |
+| Contrastive CNN | Supervised contrastive embedding of augmented photos | — |
+| Denoising autoencoder | Deterministic bottleneck | Reconstruction |
+| Variational autoencoder | Posterior mean with a KL-regularized training objective | Reconstruction and prior samples |
+| Adversarial autoencoder | Bottleneck with adversarial Gaussian prior matching | Reconstruction and prior samples |
+| DCGAN | Penultimate discriminator features | Samples from the generator |
+| WGAN-GP | Penultimate Wasserstein critic features | Samples from the generator |
+
+The benchmark uses separate people for training, development and test. The test checks same-person retrieval across photos as a repeatable proxy. Human-rated resemblance across different people is the product measure. [Measured results and limitations](docs/experiments/results-comparison.md)
+
+## Serve a trained matcher
+
+Build a gallery from photos you have permission to use. Each top-level directory under `data/references` becomes a display name, with optional multiple photographs in that directory. Use the checkpoint you select from development and the same cropper for preparation, indexing and serving.
 
 ```bash
-export CELEBMATCH_YUNET=models/face_detection_yunet_2023mar.onnx
-export CELEBMATCH_SFACE=models/face_recognition_sface_2021dec.onnx
+export CELEBMATCH_CHECKPOINT=runs/portrait-study/metric/best.pt
+python -m src.celebmatch.index data/references data/portrait-gallery.sqlite --photos-per-person 8
+export CELEBMATCH_INDEX=data/portrait-gallery.sqlite
+export CELEBMATCH_REPORT=runs/portrait-study/report.json
+python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000
 ```
 
-CelebMatch ranks up to three distinct people by their best reference photo. Each displayed score is cosine similarity on a scale from −1 to 1. It describes the comparison between two feature vectors and has no probability calibration. See the [embedding pipeline](docs/architecture/embedding-pipeline.md) for implementation and evaluation details.
+For landmark alignment, prepare the dataset with `--yunet models/face_detection_yunet_2023mar.onnx` and set `CELEBMATCH_YUNET` to that file before indexing and serving. The gallery records the encoder and cropper signature and rejects a mismatched checkpoint or model file. The existing SFace integration is also available with local `CELEBMATCH_YUNET` and `CELEBMATCH_SFACE` weights and no learned checkpoint. Checkpoints trained on drawn fixtures or supplied crops are for research and verification.
 
-## Tests
+## Lessons and tests
+
+Open [the earlier lessons](http://127.0.0.1:8000/lessons/) from the studio. To publish those browser-only lessons, export the standalone site with `python -m src.celebmatch.showcase` and serve or publish `dist/`.
 
 ```bash
 python -m pip install httpx
 python -m unittest discover -s tests -v
 ```
 
-## Historical notebook
-
-[celeb_lookalike.ipynb](celeb_lookalike.ipynb) is the original TensorFlow/Keras classification experiment. To run it, use the existing `AIML_TF` Conda environment.
-
-```bash
-conda activate AIML_TF
-python -m pip install jupyter tensorflow matplotlib kagglehub
-jupyter notebook celeb_lookalike.ipynb
-```
-
-Point `data_dir` to a local copy of the dataset's `dataset` folder and replace `batch_normalization.BatchNormalization()` with `layers.BatchNormalization()` in the model cell. The cleanup cells delete files, so run them only against a disposable dataset copy. The dataset is about 5.4 GB and is distributed separately. [Celebrity Database (332 Names) by MHM Aslam](https://www.kaggle.com/datasets/mhmaslam/celebrity-database-332-names/data)
-
-## Demo portrait credits
-
-- Eileen Collins photograph by NASA, from the scikit-image `astronaut` sample. Cropped for the demo. [NASA Great Images](https://flic.kr/p/r9qvLn)
-- Grace Hopper U.S. Navy portrait, from Matplotlib's `grace_hopper.jpg` sample. Cropped and resized for the demo.
+The example portraits are Eileen Collins from the scikit-image astronaut sample and Grace Hopper from Matplotlib's U.S. Navy portrait. [NASA Great Images](https://flic.kr/p/r9qvLn)

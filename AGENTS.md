@@ -16,40 +16,28 @@ Global MCP servers, apps, and plugins configured in this environment belong to d
 
 ## Project Overview
 
-**CelebMatch** (`https://github.com/Punyansh26/Celebmatch`) is a work-in-progress application that matches an uploaded photo to the closest visual celebrity look-alike.
+CelebMatch is a local portrait-matching application and PyTorch experiment suite. A result is a comparison of the photos presented in the gallery. Same-person retrieval is the benchmark proxy, and a human resemblance study measures the product goal.
 
-- Matching is **photo-based**, not identity-based: angle, expression, lighting, and hairstyle change the visual match. A result is a visual similarity comparison, never an identity claim.
-- **Current status:** Static computer vision showcase with interactive lessons, plus a local FastAPI photo lab with face detection, cosine similarity search, and a two-portrait demo gallery.
-- **Encoders:** LBP face detection and HOG descriptors by default. Local OpenCV YuNet and SFace ONNX files enable landmark alignment and learned embeddings.
+The app starts with HOG and a two-portrait demo. The model lab trains a denoising autoencoder, VAE, adversarial autoencoder, contrastive CNN, DCGAN and WGAN-GP. A portrait-trained checkpoint can replace the demo features. Local OpenCV YuNet and SFace weights are optional.
 
 ## Repository Layout
 
-- `src/celebmatch/` contains the FastAPI app, vision pipeline, index builder, browser UI, static site exporter, and bundled demo portraits.
-- `celeb_lookalike.ipynb` is the initial TensorFlow/Keras classifier trained on the Kaggle [Celebrity Database (332 Names)](https://www.kaggle.com/datasets/mhmaslam/celebrity-database-332-names/data) at 224 × 224 RGB.
-- `README.md` has the showcase export, local app, gallery, and notebook commands.
-- `data/` and `models/` hold local references, generated indexes, and optional model weights.
-- `docs/` contains architecture, dataset, deployment, experiment, and research notes.
-- `tests/` covers the static export, local app, index, upload validation, and ranking.
-- `.codex/config.toml` is the project-scoped Codex configuration.
+- `src/celebmatch/lab/` contains dataset preparation, learned models, training, evaluation and checkpoint inference.
+- `src/celebmatch/` contains the FastAPI studio, face detection, SQLite gallery builder and earlier static lessons.
+- `data/`, `models/` and `runs/` hold local datasets, gallery indexes, weights and experiment outputs. All three are ignored.
+- `docs/` records architecture, dataset choices and experiment protocols. `tests/` covers preparation, training, retrieval, serving and static export.
+- `.codex/config.toml` holds project-scoped Codex configuration.
 
-## Setup & Known Gotchas
+## Setup and workflows
 
-- **Showcase:** In `AIML`, run `python -m src.celebmatch.showcase` to export the educational website to `dist/`.
-- **App:** In `AIML`, install `requirements.txt` and run `python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000` from the repository root.
-- **Gallery:** Build with `python -m src.celebmatch.index data/references data/gallery.sqlite`. Set `CELEBMATCH_INDEX` when starting the app to use that index. Rebuild with the same vision settings whenever reference photos or model weights change.
-
-- **Python environments (Conda — required for local runs):** Use the existing Miniconda environments rather than creating ad-hoc venvs:
-  - **`AIML`** (`conda activate AIML` / `/home/rtx/miniconda3/envs/AIML`, Python 3.12) — default environment for general ML, PyTorch, vision, and notebook work.
-  - **`AIML_TF`** (`conda activate AIML_TF` / `/home/rtx/miniconda3/envs/AIML_TF`, Python 3.11) — dedicated environment for **TensorFlow / Keras** workflows (including `celeb_lookalike.ipynb`).
-  - The Kaggle dataset download is ~5.4 GB (`jupyter`, `matplotlib`, `kagglehub`, etc.).
-- **Google Colab via `colab-mcp` (global):** `googlecolab/colab-mcp` is installed globally (`/home/rtx/.local/bin/colab-mcp`), registered in VS Code (`~/.config/Code/User/mcp.json`) and Codex (`~/.codex/config.toml`), and documented in the global Codex skill `$colab-mcp` (`~/.codex/skills/colab-mcp/SKILL.md`). Use it when offloading training or notebook execution to Google Colab, ensuring the browser tab is signed into an allowed RTX/Punyansh account.
-- **Hardcoded dataset path:** `celeb_lookalike.ipynb` currently sets `data_dir` to `/root/.cache/kagglehub/datasets/mhmaslam/celebrity-database-332-names/versions/1/dataset` and comments out the `kagglehub.dataset_download(...)` cell. Update `data_dir` for local runs.
-- **Undefined symbol in model cell:** Cell 19 uses `batch_normalization.BatchNormalization()`, which is undefined; replace with `layers.BatchNormalization()` before running.
-- **Destructive cleanup cells:** Cells 7 and 9 call `file_path.unlink()` to delete undecodable or non-RGB images directly inside `data_dir`. Do not run them against an irreplaceable or shared dataset copy.
-- **Classifier vs. matcher gap:** The notebook trains a 332-class `softmax` classifier, whereas the target product needs face embeddings + similarity search (e.g., cosine distance over embeddings) rather than closed-set classification.
+- Run Python commands from the repo root in the existing `AIML` Conda environment at `/home/rtx/miniconda3/envs/AIML` (Python 3.12). Use `requirements.txt` for the studio and `requirements-ml.txt` for PyTorch training and inference. Use the existing `AIML_TF` environment for historical TensorFlow work.
+- Run `python -m uvicorn src.celebmatch.app:app --host 127.0.0.1 --port 8000` for the studio. Earlier lessons are at `/lessons/`. Export the standalone lessons with `python -m src.celebmatch.showcase`.
+- Use `python -m src.celebmatch.lab prepare` to create a versioned, identity-disjoint dataset without modifying sources. Run `python -m src.celebmatch.lab train` and `python -m src.celebmatch.lab evaluate` to produce tracked results. See the README and the benchmark guide for commands and dataset sources.
+- Run `python -m src.celebmatch.index data/references data/gallery.sqlite` for a named gallery. Set `CELEBMATCH_INDEX` when starting the app. Set the same `CELEBMATCH_CHECKPOINT` and optional `CELEBMATCH_YUNET` for indexing and serving. Set `CELEBMATCH_REPORT` to display a comparison run in the studio.
+- The approved `colab-mcp` binary is installed at `/home/rtx/.local/bin/colab-mcp`. The `$colab-mcp` skill is at `~/.codex/skills/colab-mcp/`. Confirm the browser account as described above before using Colab.
 
 ## Working Conventions
 
-- Keep datasets, `.venv/`, caches, and trained model artifacts out of version control (add a `.gitignore` before committing generated files or new code).
-- Document architectural decisions, dataset choices, and deployment plans under `docs/` as the codebase grows.
-- Keep `README.md` and `AGENTS.md` synchronized when stack, commands, or directory structure changes.
+- Keep source datasets, trained artifacts, personal photos and caches out of version control.
+- Document dataset permissions, architectural decisions and results under `docs/`.
+- Keep the README and this file synchronized when the stack, commands or directory structure changes.
